@@ -1,21 +1,17 @@
 <?xml version="1.0"?>
 <map proto="1.5.1">
     <name>Dragon Raid</name>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
     <phase>development</phase>
     <created>2026-11-22</created>
-    <objective>Slay the Ender Dragon, then be the first to stand on the portal!</objective>
-    <rules>
-        <rule>Destroy the 13 End Crystals on the towers: they heal the dragon.</rule>
-        <rule>Be the first to stand on the bedrock portal to win. If time runs out with no one on the bedrock, the match is a tie.</rule>
-    </rules>
+    <objective>Slay the Ender Dragons and claim the portals for increasing points!</objective>
     <authors>
         <author uuid="c25a6f7b-4c42-40da-8cd6-add53f0c84eb"/> <!-- arcadeboss -->
     </authors>
     <contributors>
         <contributor>Grok Bot</contributor>
     </contributors>
-    <players min="1" max="50" max-overfill="62" colors="true"/>
+    <players min="1" max="75" colors="true"/>
     <friendlyfire>off</friendlyfire>
     <damage>
         <deny>
@@ -23,9 +19,6 @@
         </deny>
     </damage>
     <time result="score">15m</time>
-    <score>
-        <limit>1</limit>
-    </score>
     <terrain environment="the end"/>
     <gamerules>
         <mobGriefing>true</mobGriefing>
@@ -36,16 +29,19 @@
     <!-- natural spawns: endermen only, never inside the portal-room shell (spawner silverfish are reason SPAWNER: always allowed) -->
     <mobs filter="flt-dr-mob-spawns"/>
     <variables>
-        <variable id="var_dr_won" scope="match" default="0"/>
         <variable id="var_dr_crystals" scope="match" default="13"/>
         <variable id="var_dr_entered" scope="player" default="0"/>
         <variable id="var_dr_claimer" scope="player" exclusive="1" default="0"/>
+        <variable id="var_dr_left" scope="match" default="3"/>
+        <variable id="var_dr_lock" scope="match" default="0"/>
+        <variable id="var_dr_claim_n" scope="match" default="0"/>
+        <variable id="var_dr_vic" scope="match" default="0"/>
     </variables>
     <kits>
         <kit id="kit-slayer" force="true" reset-ender-pearls="true">
             <clear/>
             <item slot="0" material="diamond sword" enchantment="sharpness:3" unbreakable="true"/>
-            <item slot="1" material="bow" enchantment="power:2;infinity" unbreakable="true"/>
+            <item slot="1" material="bow" enchantment="power:1;infinity" unbreakable="true"/>
             <item slot="2" material="diamond pickaxe" unbreakable="true"/>
             <item slot="3" material="torch" amount="20"/>
             <item slot="4" material="smooth brick" amount="64"/>
@@ -53,6 +49,7 @@
             <item slot="6" material="cooked beef" amount="32"/>
             <item slot="7" material="ender pearl" amount="4"/>
             <item slot="8" material="golden apple" amount="3"/>
+            <item slot="9" material="smooth brick" amount="64"/>
             <item slot="28" material="arrow"/>
             <helmet material="diamond helmet" enchantment="protection:2" unbreakable="true"/>
             <chestplate material="diamond chestplate" enchantment="protection:2" unbreakable="true"/>
@@ -66,9 +63,9 @@
     </projectiles>
     <spawns>
         <!-- first spawn: the windowless entry room of the Stronghold scene -->
-        <spawn kit="kit-slayer" yaw="180" pitch="0" filter="flt-dr-not-entered">
+        <spawn kit="kit-slayer" yaw="0" pitch="0" filter="flt-dr-not-entered">
             <region>
-                <cuboid min="1492,27,30" max="1497,28,34"/>
+                <cuboid min="1492,27,31" max="1497,28,34"/>
             </region>
         </spawn>
         <!-- after using the room portal (and every respawn): the End pad -->
@@ -84,8 +81,7 @@
         </default>
     </spawns>
     <regions>
-        <!-- where the death portal can be: whole arena (+portal radius) horizontally; vertically only the portal's standing
-             blocks (y 63..68), which keeps the pillar tops and the portal room (y < 41) out of it -->
+        <!-- where the death portal can be: whole arena (+portal radius) horizontally; vertically only the portal's standing blocks (y 63..68), keeping pillar tops and the portal room (y < 41) out -->
         <cuboid id="reg-dr-portal-band" min="-181,63,-202" max="188,69,180"/>
         <!-- crystal markers (ender stone): the block under each End Crystal; 1.8 dragon cannot break it -->
         <union id="reg-dr-markers">
@@ -120,6 +116,8 @@
             <block>2,65,55</block>
             <block>3,65,54</block>
         </union>
+        <!-- t275u: hidden 17x17x6 obsidian+air paste template (cleared at match start) -->
+        <cuboid id="reg-dr-portal-clear" min="224,5,-256" max="241,11,-239"/>
         <!-- players cannot break a marker by hand; deny() abstains for the crystal explosion (actor = EnderCrystal) -->
         <apply region="reg-dr-markers" block-break="flt-dr-no-player-break"/>
         <apply region="reg-dr-rooms" block="never" message="`cThe Stronghold is protected. Jump into the End Portal!"/>
@@ -169,12 +167,41 @@
                 </offset>
             </any>
         </all>
-        <variable id="flt-dr-won" var="var_dr_won">[1,oo)</variable>
-        <all id="flt-dr-first-claim">
+        <variable id="flt-dr-locked" var="var_dr_lock">[1,oo)</variable>
+        <variable id="flt-dr-lock-first" var="var_dr_lock">[1,1]</variable>
+        <variable id="flt-dr-has-left" var="var_dr_left">[1,oo)</variable>
+        <variable id="flt-dr-all-claimed" var="var_dr_left">(-oo,0]</variable>
+        <after id="flt-dr-unlock" duration="5s" filter="flt-dr-locked"/>
+        <after id="flt-dr-after-5s" duration="5s" filter="flt-dr-all-claimed"/>
+        <after id="flt-dr-after-9s" duration="9s" filter="flt-dr-all-claimed"/>
+        <after id="flt-dr-after-13s" duration="13s" filter="flt-dr-all-claimed"/>
+        <after id="flt-dr-after-16s" duration="16s" filter="flt-dr-all-claimed"/>
+        <variable id="flt-dr-vic-0" var="var_dr_vic">(-oo,0]</variable>
+        <variable id="flt-dr-vic-1-done" var="var_dr_vic">[1,1]</variable>
+        <variable id="flt-dr-vic-2-done" var="var_dr_vic">[2,2]</variable>
+        <variable id="flt-dr-vic-3-done" var="var_dr_vic">[3,3]</variable>
+        <all id="flt-dr-vic-1">
+            <filter id="flt-dr-after-5s"/>
+            <filter id="flt-dr-vic-0"/>
+        </all>
+        <all id="flt-dr-vic-2">
+            <filter id="flt-dr-after-9s"/>
+            <filter id="flt-dr-vic-1-done"/>
+        </all>
+        <all id="flt-dr-vic-3">
+            <filter id="flt-dr-after-13s"/>
+            <filter id="flt-dr-vic-2-done"/>
+        </all>
+        <all id="flt-dr-vic-4">
+            <filter id="flt-dr-after-16s"/>
+            <filter id="flt-dr-vic-3-done"/>
+        </all>
+        <all id="flt-dr-claim">
             <filter id="flt-dr-on-bedrock"/>
             <not>
-                <filter id="flt-dr-won"/>
+                <filter id="flt-dr-locked"/>
             </not>
+            <filter id="flt-dr-has-left"/>
         </all>
         <variable id="flt-dr-no-crystals" var="var_dr_crystals">(-oo,0]</variable>
         <deny id="flt-dr-no-player-break">
@@ -285,37 +312,82 @@
             </not>
         </all>
     </filters>
+    <structures>
+        <structure id="str-dr-portal-clear" region="reg-dr-portal-clear" air="true" clear="true"/>
+    </structures>
     <actions>
         <action id="act-dr-intro" scope="match">
-            <message text="`5`l▶ The Ender Dragon awakens... `r`7jump into the End Portal, destroy the End Crystals, slay the dragon, then be first to the bedrock!"/>
-            <sound preset="TIP"/>
+            <message text="`5`l▶ The Ender Dragons have awakened... `r`7jump into the End Portal, destroy the End Crystals, slay the dragons, and claim bedrock portals for increasing points!"/>
+            <sound preset="tip"/>
         </action>
         <action id="act-dr-room-portal" scope="player">
             <set var="var_dr_entered" value="1"/>
             <teleport x="0.5" y="65" z="52.5" yaw="180" pitch="0"/>
             <velocity x="0" y="0" z="0"/>
-            <message text="`d▶ You step through the portal `r`7into the End. Slay the Dragon!"/>
-            <sound preset="PORTAL"/>
+            <message text="`d▶ You step through the portal `r`7into the End. Slay the dragons and claim the portals!"/>
+            <sound preset="portal"/>
             <sound key="mob.enderdragon.growl" volume="1" pitch="0.8"/>
         </action>
         <action id="act-dr-claim" scope="player">
-            <set var="var_dr_won" value="1"/>
-            <set var="var_dr_claimer" value="1"/>
-            <switch-scope inner="match">
-                <message text="`a`l▶ {claimer} claimed the portal!">
-                    <replacements>
-                        <player id="claimer" var="var_dr_claimer"/>
-                    </replacements>
-                </message>
-                <sound preset="OBJECTIVE_FIREWORKS_TWINKLE"/>
-            </switch-scope>
-            <set var="score" value="1"/>
+            <set var="var_dr_lock" value="var_dr_lock + 1"/>
+            <action filter="flt-dr-lock-first">
+                <set var="var_dr_claimer" value="1"/>
+                <set var="var_dr_claim_n" value="var_dr_claim_n + 1"/>
+                <set var="score" value="score + var_dr_claim_n"/>
+                <set var="var_dr_left" value="var_dr_left - 1"/>
+                <paste-structure structure="str-dr-portal-clear" x="player.x - 8" y="64" z="player.z - 8" update="true"/>
+                <switch-scope inner="match">
+                    <action filter="flt-dr-has-left">
+                        <message text="`a`l▶ {claimer} claimed a portal! `r`7+{points} points. {left} dragons left.">
+                            <replacements>
+                                <player id="claimer" var="var_dr_claimer"/>
+                                <decimal id="points" value="var_dr_claim_n" format="0"/>
+                                <decimal id="left" value="var_dr_left" format="0"/>
+                            </replacements>
+                        </message>
+                        <sound preset="objective_fireworks_twinkle"/>
+                    </action>
+                    <action filter="flt-dr-all-claimed">
+                        <message text="`a`l▶ {claimer} claimed a portal! `r`7+{points} points. The last portal is claimed: 30 seconds left!">
+                            <replacements>
+                                <player id="claimer" var="var_dr_claimer"/>
+                                <decimal id="points" value="var_dr_claim_n" format="0"/>
+                            </replacements>
+                        </message>
+                        <message fade-in="0.0s" stay="3.5s" fade-out="1.0s" title="`5`lThe Dragons are Dead!" subtitle="" text="`e&gt;&gt;&gt; `a`lYou Completed the Mission!!! `e&lt;&lt;&lt;"/>
+                        <sound preset="objective_fireworks_twinkle"/>
+                        <sound preset="objective_mode"/>
+                        <set var="timelimit" value="30"/>
+                    </action>
+                </switch-scope>
+            </action>
+        </action>
+        <action id="act-dr-unlock" scope="match">
+            <set var="var_dr_lock" value="0"/>
+        </action>
+        <action id="act-dr-vic-1" scope="match">
+            <set var="var_dr_vic" value="1"/>
+            <message fade-in="0.0s" stay="2.5s" fade-out="0.6s" title="`d`lI like this player." subtitle=""/>
+            <sound preset="tip"/>
+        </action>
+        <action id="act-dr-vic-2" scope="match">
+            <set var="var_dr_vic" value="2"/>
+            <message fade-in="0.0s" stay="2.5s" fade-out="0.6s" title="`d`lIt played well." subtitle=""/>
+            <sound preset="tip"/>
+        </action>
+        <action id="act-dr-vic-3" scope="match">
+            <set var="var_dr_vic" value="3"/>
+            <message fade-in="0.0s" stay="3.5s" fade-out="1.0s" title="`d`lIt did not give up." subtitle=""/>
+            <sound preset="tip"/>
+        </action>
+        <action id="act-dr-vic-4" scope="match">
+            <set var="var_dr_vic" value="4"/>
+            <message fade-in="0.0s" stay="3.5s" fade-out="3.0s" title="`a`kAB C DEF HIJK" subtitle=""/>
+            <sound preset="tip"/>
         </action>
         <action id="act-dr-portal" scope="player">
-            <teleport x="-0.5" y="127" z="119.5" yaw="180" pitch="14.2"/>
+            <teleport x="player.x" y="66" z="player.z"/>
             <velocity x="0" y="0" z="0"/>
-            <message text="`d▶ The End portal flings you `r`7up to the overlook."/>
-            <sound preset="PORTAL"/>
         </action>
         <action id="act-dr-crystal-down" scope="match">
             <set var="var_dr_crystals" value="var_dr_crystals - 1"/>
@@ -324,15 +396,20 @@
                     <decimal id="left" value="var_dr_crystals" format="0"/>
                 </replacements>
             </message>
-            <sound preset="OBJECTIVE_GOOD"/>
+            <sound preset="objective_good"/>
             <action filter="flt-dr-no-crystals">
-                <message text="`a`l▶ All End Crystals are down! `r`7The dragon can no longer heal."/>
-                <sound preset="OBJECTIVE_FIREWORKS_FAR"/>
+                <message text="`a`l▶ All End Crystals are down! `r`7Dragons can no longer heal."/>
+                <sound preset="objective_fireworks_far"/>
             </action>
         </action>
         <trigger scope="match" filter="flt-dr-intro" action="act-dr-intro"/>
         <trigger scope="player" filter="flt-dr-in-room-portal" action="act-dr-room-portal"/>
-        <trigger scope="player" filter="flt-dr-first-claim" action="act-dr-claim"/>
+        <trigger scope="player" filter="flt-dr-claim" action="act-dr-claim"/>
+        <trigger scope="match" filter="flt-dr-unlock" action="act-dr-unlock"/>
+        <trigger scope="match" filter="flt-dr-vic-1" action="act-dr-vic-1"/>
+        <trigger scope="match" filter="flt-dr-vic-2" action="act-dr-vic-2"/>
+        <trigger scope="match" filter="flt-dr-vic-3" action="act-dr-vic-3"/>
+        <trigger scope="match" filter="flt-dr-vic-4" action="act-dr-vic-4"/>
         <trigger scope="player" filter="flt-dr-in-portal" action="act-dr-portal"/>
         <trigger scope="match" filter="flt-dr-crystal-0-gone" action="act-dr-crystal-down"/>
         <trigger scope="match" filter="flt-dr-crystal-1-gone" action="act-dr-crystal-down"/>
