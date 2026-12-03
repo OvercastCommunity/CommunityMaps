@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <map proto="1.5.1">
     <name>Dragon Raid</name>
-    <version>1.0.1</version>
+    <version>1.0.2</version>
     <phase>development</phase>
     <created>2026-11-22</created>
     <objective>Slay the Ender Dragons and claim the portals for increasing points!</objective>
@@ -19,6 +19,7 @@
         </deny>
     </damage>
     <time result="score">15m</time>
+    <score/>
     <terrain environment="the end"/>
     <gamerules>
         <mobGriefing>true</mobGriefing>
@@ -36,6 +37,7 @@
         <variable id="var_dr_lock" scope="match" default="0"/>
         <variable id="var_dr_claim_n" scope="match" default="0"/>
         <variable id="var_dr_vic" scope="match" default="0"/>
+        <variable id="var_dr_safe" scope="match" default="0"/>
     </variables>
     <kits>
         <kit id="kit-slayer" force="true" reset-ender-pearls="true">
@@ -196,6 +198,17 @@
             <filter id="flt-dr-after-16s"/>
             <filter id="flt-dr-vic-3-done"/>
         </all>
+        <time id="flt-dr-safety-time">16m</time>
+        <after id="flt-dr-end-watch-after" duration="35s" filter="flt-dr-all-claimed"/>
+        <variable id="flt-dr-safe-0" var="var_dr_safe">(-oo,0]</variable>
+        <all id="flt-dr-safety">
+            <filter id="flt-dr-safety-time"/>
+            <filter id="flt-dr-safe-0"/>
+        </all>
+        <all id="flt-dr-end-watch">
+            <filter id="flt-dr-end-watch-after"/>
+            <filter id="flt-dr-safe-0"/>
+        </all>
         <all id="flt-dr-claim">
             <filter id="flt-dr-on-bedrock"/>
             <not>
@@ -348,7 +361,8 @@
                         <sound preset="objective_fireworks_twinkle"/>
                     </action>
                     <action filter="flt-dr-all-claimed">
-                        <message text="`a`l▶ {claimer} claimed a portal! `r`7+{points} points. The last portal is claimed: 30 seconds left!">
+                        <set var="timelimit" value="30"/>
+                        <message text="`a`l▶ {claimer} claimed a portal! `r`7+{points} points. The last portal is claimed!">
                             <replacements>
                                 <player id="claimer" var="var_dr_claimer"/>
                                 <decimal id="points" value="var_dr_claim_n" format="0"/>
@@ -356,8 +370,7 @@
                         </message>
                         <message fade-in="0.0s" stay="3.5s" fade-out="1.0s" title="`5`lThe Dragons are Dead!" subtitle="" text="`e&gt;&gt;&gt; `a`lYou Completed the Mission!!! `e&lt;&lt;&lt;"/>
                         <sound preset="objective_fireworks_twinkle"/>
-                        <sound preset="objective_mode"/>
-                        <set var="timelimit" value="30"/>
+                        <sound preset="objective_good"/>
                     </action>
                 </switch-scope>
             </action>
@@ -385,6 +398,10 @@
             <message fade-in="0.0s" stay="3.5s" fade-out="3.0s" title="`a`kAB C DEF HIJK" subtitle=""/>
             <sound preset="tip"/>
         </action>
+        <action id="act-dr-safety" scope="match">
+            <set var="var_dr_safe" value="1"/>
+            <set var="timelimit" value="1"/>
+        </action>
         <action id="act-dr-portal" scope="player">
             <teleport x="player.x" y="66" z="player.z"/>
             <velocity x="0" y="0" z="0"/>
@@ -410,6 +427,8 @@
         <trigger scope="match" filter="flt-dr-vic-2" action="act-dr-vic-2"/>
         <trigger scope="match" filter="flt-dr-vic-3" action="act-dr-vic-3"/>
         <trigger scope="match" filter="flt-dr-vic-4" action="act-dr-vic-4"/>
+        <trigger scope="match" filter="flt-dr-safety" action="act-dr-safety"/>
+        <trigger scope="match" filter="flt-dr-end-watch" action="act-dr-safety"/>
         <trigger scope="player" filter="flt-dr-in-portal" action="act-dr-portal"/>
         <trigger scope="match" filter="flt-dr-crystal-0-gone" action="act-dr-crystal-down"/>
         <trigger scope="match" filter="flt-dr-crystal-1-gone" action="act-dr-crystal-down"/>
