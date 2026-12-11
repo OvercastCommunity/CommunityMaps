@@ -1,9 +1,22 @@
-<map proto="1.5.0">
+<map proto="1.5.1">
 <name>Witch's Potions</name>
 <variant id="halloween" world="halloween" override="true">Scary Potions</variant>
 <variant id="christmas" world="christmas" override="true">Santa's Gifts</variant>
-<version>1.1.2</version>
+<version>1.1.3</version>
 <objective>Capture the wool!</objective>
+<constants>
+    <constant id="unbreakable-armor">true</constant>
+    <unless variant="christmas">
+        <constant id="spawn-block-place">never</constant>
+        <constant id="renewable-region">iron-regen</constant>
+        <constant id="renewable-avoid-players">5</constant>
+    </unless>
+    <if variant="christmas">
+        <constant id="spawn-block-place">only-iron-cause-world</constant>
+        <constant id="renewable-region">spawns</constant>
+        <constant id="renewable-avoid-players">1</constant>
+    </if>
+</constants>
 <include id="gapple-kill-reward"/>
 <include id="iron-bulkcrafting"/>
 <if variant="default">
@@ -54,12 +67,10 @@
 <wools craftable="false">
     <wool team="blue-team" color="light blue" monument="blue-team-light-blue-wool" location="56.5,19.2,135"/>
     <wool team="blue-team" color="cyan" monument="blue-team-cyan-wool" location="-60.5,17.2,51"/>
-    <wool team="red-team" color="pink" monument="red-team-pink-wool" location="-57.5,18.2,134"/>
+    <wool team="red-team" color="pink" monument="red-team-pink-wool" location="-57.5,19.2,-134"/>
     <wool team="red-team" color="magenta" monument="red-team-magenta-wool" location="59.5,17.2,-50"/>
 </wools>
 <filters>
-    <team id="only-blue">blue-team</team>
-    <team id="only-red">red-team</team>
     <any id="block-break-void-filter">
         <all>
             <any>
@@ -82,6 +93,9 @@
                     <material>log 2</material>
                     <material>dirt</material>
                 </if>
+                <if variant="christmas">
+                    <material>snow</material>
+                </if>
             </any>
             <void/>
         </all>
@@ -95,15 +109,18 @@
             <material>red rose</material>
             <material>long grass</material>
             <material>double plant</material>
+            <if variant="christmas">
+                <material>snow</material>
+            </if>
         </any>
     </blocks>
     <all id="red-in-wr">
-        <filter id="only-red"/>
+        <team>red-team</team>
         <filter id="only-wool-room"/>
         <filter id="block-place-void-filter"/>
     </all>
     <all id="blue-in-wr">
-        <filter id="only-blue"/>
+        <team>blue-team</team>
         <filter id="only-wool-room"/>
         <filter id="block-place-void-filter"/>
     </all>
@@ -164,11 +181,11 @@
     </union>
     <negative id="not-build-area">
         <union id="build-area">
-            <rectangle min="-64,-92" max="-50,-68"/> <!--blue team-->
+            <rectangle min="-64,-92" max="-50,-68"/> <!-- blue team -->
             <rectangle min="-51,-50" max="-34,-68"/>
             <rectangle min="51,-92" max="33,-77"/>
-            <rectangle min="-34,-44" max="33,45"/> <!--middle island-->
-            <rectangle min="63,93" max="49,69"/> <!--red team-->
+            <rectangle min="-34,-44" max="33,45"/> <!-- middle island -->
+            <rectangle min="63,93" max="49,69"/> <!-- red team -->
             <rectangle min="50,51" max="33,69"/>
             <rectangle min="-52,93" max="-34,78"/>
         </union>
@@ -184,18 +201,18 @@
         <rectangle id="cyan" min="44,-40" max="42,-63"/>
     </union>
     <!-- applicators -->
-    <apply enter="only-blue" region="blue-spawn" message="You may not enter the enemy's spawn!"/>
-    <apply enter="only-red" region="red-spawn" message="You may not enter the enemy's spawn!"/>
-    <apply enter="only-red" region="blues-woolrooms" message="You may not enter your own wool room!"/>
-    <apply enter="only-blue" region="reds-woolrooms" message="You may not enter your own wool room!"/>
+    <apply enter="blue-team" region="blue-spawn" message="You may not enter the enemy's spawn!"/>
+    <apply enter="red-team" region="red-spawn" message="You may not enter the enemy's spawn!"/>
+    <apply enter="red-team" region="blues-woolrooms" message="You may not enter your own wool room!"/>
+    <apply enter="blue-team" region="reds-woolrooms" message="You may not enter your own wool room!"/>
     <apply block-place="only-iron-cause-world" block-break="only-iron" region="iron-regen" message="You may not edit spawn!"/>
-    <apply block-place="never" block-break="only-iron" region="spawns" message="You may not edit spawn!"/>
+    <apply block-place="${spawn-block-place}" block-break="only-iron" region="spawns" message="You may not edit spawn!"/>
     <apply block="red-in-wr" region="blues-woolroom-blocks" message="You may not edit the wool room!"/>
     <apply block="blue-in-wr" region="reds-woolroom-blocks" message="You may not edit the wool room!"/>
     <apply block-place="block-place-void-filter" block-break="block-break-void-filter" region="not-build-area" message="You may not edit the void!"/>
     <apply kit="reset-resistance-kit" region="not-spawns"/>
-    <apply enter="only-red" region="magenta" message="Not this way!"/>
-    <apply enter="only-blue" region="cyan" message="Not this way!"/>
+    <apply enter="red-team" region="magenta" message="Not this way!"/>
+    <apply enter="blue-team" region="cyan" message="Not this way!"/>
 </regions>
 <spawners>
     <spawner spawn-region="cyan-wool-spawn" player-region="cyan-woolroom" delay="3s">
@@ -220,6 +237,8 @@
     <item>iron spade</item>
     <item>wood</item>
     <item>stained glass</item>
+    <item>water bucket</item>
+    <item>bucket</item>
     <item>golden apple</item>
 </itemkeep>
 <itemremove>
@@ -249,10 +268,6 @@
 <item-mods>
     <rule>
         <match>
-            <material>iron helmet</material>
-            <material>iron chestplate</material>
-            <material>iron leggings</material>
-            <material>iron boots</material>
             <material>iron sword</material>
             <material>diamond pickaxe</material>
             <material>iron axe</material>
@@ -262,12 +277,7 @@
     </rule>
 </item-mods>
 <renewables>
-    <unless variant="christmas">
-        <renewable rate="0.5" sound="false" region="iron-regen" renew-filter="only-iron" avoid-players="5"/>
-    </unless>
-    <if variant="christmas">
-        <renewable rate="0.5" sound="false" region="spawns" renew-filter="only-iron" avoid-players="1"/>
-    </if>
+    <renewable rate="0.5" sound="false" region="${renewable-region}" renew-filter="only-iron" avoid-players="${renewable-avoid-players}"/>
 </renewables>
 <hunger>
     <depletion>off</depletion>
