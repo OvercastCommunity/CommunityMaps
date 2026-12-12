@@ -1,0 +1,1639 @@
+<map proto="1.5.1">
+<name>Copy Catacombs</name>
+<version>1.0.0</version>
+<phase>development</phase>
+<game>Build Race</game>
+<objective>Copy each painting onto the canvas.</objective>
+<rules>
+    <rule>Copy each painting onto the canvas in front of it.</rule>
+    <rule>Your hotbar holds exactly the colors you need.</rule>
+    <rule>A matching canvas opens the wall and scores 1 point.</rule>
+    <rule>First to the finish ends the match 30 seconds later.</rule>
+    <rule>Highest score when time runs out wins.</rule>
+</rules>
+<authors>
+    <author uuid="c25a6f7b-4c42-40da-8cd6-add53f0c84eb"/>
+</authors>
+<contributors>
+    <contributor>GrokBot</contributor>
+</contributors>
+<players max="50" max-overfill="50" colors="true">Players</players>
+<variables>
+    <variable id="pr_strip" scope="match" default="0"/>
+    <variable id="pr_i" scope="match" default="0"/>
+    <variable id="pr_fin" scope="match" default="0"/>
+    <variable id="pr_bonus_pool" scope="match" default="10"/>
+    <variable id="pr_cell" scope="player" default="1"/>
+    <variable id="pr_kit" scope="player" default="0"/>
+    <variable id="pr_done" scope="player" default="0"/>
+    <variable id="pr_x0" scope="player" default="0"/>
+    <variable id="pr_zc" scope="player" default="0"/>
+    <variable id="pr_first" scope="player" default="0" exclusive="1"/>
+    <cuboid id="pr_scr" min="0,0,0" max="1,1,1"/>
+    <cuboid id="pr_row" min="0,0,0" max="1,1,1"/>
+    <cuboid id="pr_wall" min="0,0,0" max="1,1,1"/>
+    <block id="pr_p">0,0,0</block>
+</variables>
+<score>
+    <kills>0</kills>
+    <deaths>0</deaths>
+</score>
+<time result="score">5m20s</time>
+<kits>
+    <kit id="pr-kit-night-vision">
+        <effect duration="oo">night vision</effect>
+    </kit>
+    <kit id="pr-kit-spawn">
+        <clear/>
+        <game-mode>survival</game-mode>
+        <fly/>
+        <kit id="pr-kit-night-vision"/>
+        <effect amplifier="128" duration="oo">haste</effect>
+        <action>
+            <set var="pr_kit" value="0"/>
+        </action>
+    </kit>
+    <kit id="pr-kit-observer">
+        <kit id="pr-kit-night-vision"/>
+    </kit>
+    <kit id="pr-kit-done">
+        <clear/>
+    </kit>
+    <kit id="pr-kit-paint-1">
+        <clear/>
+        <item slot="0" material="wool" damage="8" amount="oo"/>
+        <item slot="1" material="wool" damage="15" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-2">
+        <clear/>
+        <item slot="0" material="wool" damage="0" amount="oo"/>
+        <item slot="1" material="wool" damage="15" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-3">
+        <clear/>
+        <item slot="0" material="wool" damage="2" amount="oo"/>
+        <item slot="1" material="wool" damage="4" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-4">
+        <clear/>
+        <item slot="0" material="wool" damage="6" amount="oo"/>
+        <item slot="1" material="wool" damage="11" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-5">
+        <clear/>
+        <item slot="0" material="wool" damage="5" amount="oo"/>
+        <item slot="1" material="stained clay" damage="3" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-6">
+        <clear/>
+        <item slot="0" material="wool" damage="8" amount="oo"/>
+        <item slot="1" material="wool" damage="11" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-7">
+        <clear/>
+        <item slot="0" material="wool" damage="2" amount="oo"/>
+        <item slot="1" material="wool" damage="6" amount="oo"/>
+        <item slot="2" material="wool" damage="14" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-8">
+        <clear/>
+        <item slot="0" material="wool" damage="4" amount="oo"/>
+        <item slot="1" material="wool" damage="10" amount="oo"/>
+        <item slot="2" material="wool" damage="12" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-9">
+        <clear/>
+        <item slot="0" material="wool" damage="14" amount="oo"/>
+        <item slot="1" material="stained clay" damage="4" amount="oo"/>
+        <item slot="2" material="stained clay" damage="12" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-10">
+        <clear/>
+        <item slot="0" material="wool" damage="6" amount="oo"/>
+        <item slot="1" material="wool" damage="11" amount="oo"/>
+        <item slot="2" material="stained clay" damage="9" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-11">
+        <clear/>
+        <item slot="0" material="wool" damage="0" amount="oo"/>
+        <item slot="1" material="wool" damage="4" amount="oo"/>
+        <item slot="2" material="wool" damage="5" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-12">
+        <clear/>
+        <item slot="0" material="wool" damage="0" amount="oo"/>
+        <item slot="1" material="wool" damage="9" amount="oo"/>
+        <item slot="2" material="stained clay" damage="2" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-13">
+        <clear/>
+        <item slot="0" material="wool" damage="5" amount="oo"/>
+        <item slot="1" material="wool" damage="11" amount="oo"/>
+        <item slot="2" material="wool" damage="14" amount="oo"/>
+        <item slot="3" material="stained clay" damage="8" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-14">
+        <clear/>
+        <item slot="0" material="wool" damage="3" amount="oo"/>
+        <item slot="1" material="wool" damage="4" amount="oo"/>
+        <item slot="2" material="wool" damage="11" amount="oo"/>
+        <item slot="3" material="stained clay" damage="7" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-15">
+        <clear/>
+        <item slot="0" material="wool" damage="1" amount="oo"/>
+        <item slot="1" material="wool" damage="3" amount="oo"/>
+        <item slot="2" material="wool" damage="5" amount="oo"/>
+        <item slot="3" material="wool" damage="6" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-16">
+        <clear/>
+        <item slot="0" material="wool" damage="3" amount="oo"/>
+        <item slot="1" material="wool" damage="4" amount="oo"/>
+        <item slot="2" material="wool" damage="7" amount="oo"/>
+        <item slot="3" material="wool" damage="13" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-17">
+        <clear/>
+        <item slot="0" material="wool" damage="6" amount="oo"/>
+        <item slot="1" material="wool" damage="11" amount="oo"/>
+        <item slot="2" material="stained clay" damage="4" amount="oo"/>
+        <item slot="3" material="stained clay" damage="13" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-18">
+        <clear/>
+        <item slot="0" material="wool" damage="3" amount="oo"/>
+        <item slot="1" material="wool" damage="6" amount="oo"/>
+        <item slot="2" material="wool" damage="10" amount="oo"/>
+        <item slot="3" material="wool" damage="13" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-19">
+        <clear/>
+        <item slot="0" material="wool" damage="5" amount="oo"/>
+        <item slot="1" material="wool" damage="9" amount="oo"/>
+        <item slot="2" material="wool" damage="11" amount="oo"/>
+        <item slot="3" material="stained clay" damage="7" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-20">
+        <clear/>
+        <item slot="0" material="wool" damage="1" amount="oo"/>
+        <item slot="1" material="wool" damage="8" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-21">
+        <clear/>
+        <item slot="0" material="wool" damage="0" amount="oo"/>
+        <item slot="1" material="wool" damage="2" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-22">
+        <clear/>
+        <item slot="0" material="wool" damage="2" amount="oo"/>
+        <item slot="1" material="wool" damage="6" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-23">
+        <clear/>
+        <item slot="0" material="wool" damage="2" amount="oo"/>
+        <item slot="1" material="wool" damage="8" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-24">
+        <clear/>
+        <item slot="0" material="wool" damage="1" amount="oo"/>
+        <item slot="1" material="wool" damage="5" amount="oo"/>
+        <item slot="2" material="wool" damage="10" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-25">
+        <clear/>
+        <item slot="0" material="wool" damage="4" amount="oo"/>
+        <item slot="1" material="wool" damage="5" amount="oo"/>
+        <item slot="2" material="stained clay" damage="3" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-26">
+        <clear/>
+        <item slot="0" material="wool" damage="2" amount="oo"/>
+        <item slot="1" material="wool" damage="4" amount="oo"/>
+        <item slot="2" material="wool" damage="5" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-27">
+        <clear/>
+        <item slot="0" material="wool" damage="3" amount="oo"/>
+        <item slot="1" material="wool" damage="7" amount="oo"/>
+        <item slot="2" material="wool" damage="10" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-28">
+        <clear/>
+        <item slot="0" material="wool" damage="1" amount="oo"/>
+        <item slot="1" material="wool" damage="6" amount="oo"/>
+        <item slot="2" material="wool" damage="12" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-29">
+        <clear/>
+        <item slot="0" material="wool" damage="3" amount="oo"/>
+        <item slot="1" material="wool" damage="4" amount="oo"/>
+        <item slot="2" material="wool" damage="10" amount="oo"/>
+        <item slot="3" material="wool" damage="13" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-30">
+        <clear/>
+        <item slot="0" material="wool" damage="4" amount="oo"/>
+        <item slot="1" material="wool" damage="6" amount="oo"/>
+        <item slot="2" material="wool" damage="13" amount="oo"/>
+        <item slot="3" material="wool" damage="14" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-31">
+        <clear/>
+        <item slot="0" material="wool" damage="3" amount="oo"/>
+        <item slot="1" material="wool" damage="15" amount="oo"/>
+        <item slot="2" material="stained clay" damage="4" amount="oo"/>
+        <item slot="3" material="stained clay" damage="6" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-32">
+        <clear/>
+        <item slot="0" material="wool" damage="0" amount="oo"/>
+        <item slot="1" material="wool" damage="1" amount="oo"/>
+        <item slot="2" material="stained clay" damage="3" amount="oo"/>
+        <item slot="3" material="stained clay" damage="14" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-33">
+        <clear/>
+        <item slot="0" material="wool" damage="1" amount="oo"/>
+        <item slot="1" material="wool" damage="5" amount="oo"/>
+        <item slot="2" material="wool" damage="6" amount="oo"/>
+        <item slot="3" material="wool" damage="10" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-34">
+        <clear/>
+        <item slot="0" material="wool" damage="9" amount="oo"/>
+        <item slot="1" material="wool" damage="10" amount="oo"/>
+        <item slot="2" material="stained clay" damage="4" amount="oo"/>
+        <item slot="3" material="stained clay" damage="15" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-35">
+        <clear/>
+        <item slot="0" material="wool" damage="0" amount="oo"/>
+        <item slot="1" material="wool" damage="13" amount="oo"/>
+        <item slot="2" material="wool" damage="14" amount="oo"/>
+        <item slot="3" material="stained clay" damage="7" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-36">
+        <clear/>
+        <item slot="0" material="wool" damage="2" amount="oo"/>
+        <item slot="1" material="wool" damage="3" amount="oo"/>
+        <item slot="2" material="wool" damage="4" amount="oo"/>
+        <item slot="3" material="wool" damage="6" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-37">
+        <clear/>
+        <item slot="0" material="wool" damage="4" amount="oo"/>
+        <item slot="1" material="wool" damage="12" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-38">
+        <clear/>
+        <item slot="0" material="wool" damage="14" amount="oo"/>
+        <item slot="1" material="stained clay" damage="12" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-39">
+        <clear/>
+        <item slot="0" material="wool" damage="3" amount="oo"/>
+        <item slot="1" material="wool" damage="11" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-40">
+        <clear/>
+        <item slot="0" material="wool" damage="3" amount="oo"/>
+        <item slot="1" material="wool" damage="14" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-41">
+        <clear/>
+        <item slot="0" material="wool" damage="1" amount="oo"/>
+        <item slot="1" material="wool" damage="5" amount="oo"/>
+        <item slot="2" material="wool" damage="7" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-42">
+        <clear/>
+        <item slot="0" material="wool" damage="2" amount="oo"/>
+        <item slot="1" material="wool" damage="13" amount="oo"/>
+        <item slot="2" material="stained clay" damage="10" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-43">
+        <clear/>
+        <item slot="0" material="wool" damage="2" amount="oo"/>
+        <item slot="1" material="wool" damage="4" amount="oo"/>
+        <item slot="2" material="wool" damage="14" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-44">
+        <clear/>
+        <item slot="0" material="wool" damage="13" amount="oo"/>
+        <item slot="1" material="wool" damage="15" amount="oo"/>
+        <item slot="2" material="stained clay" damage="2" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-45">
+        <clear/>
+        <item slot="0" material="wool" damage="6" amount="oo"/>
+        <item slot="1" material="wool" damage="9" amount="oo"/>
+        <item slot="2" material="stained clay" damage="4" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-46">
+        <clear/>
+        <item slot="0" material="wool" damage="1" amount="oo"/>
+        <item slot="1" material="wool" damage="5" amount="oo"/>
+        <item slot="2" material="wool" damage="9" amount="oo"/>
+        <item slot="3" material="wool" damage="11" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-47">
+        <clear/>
+        <item slot="0" material="wool" damage="1" amount="oo"/>
+        <item slot="1" material="wool" damage="2" amount="oo"/>
+        <item slot="2" material="wool" damage="3" amount="oo"/>
+        <item slot="3" material="stained clay" damage="15" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-48">
+        <clear/>
+        <item slot="0" material="wool" damage="4" amount="oo"/>
+        <item slot="1" material="wool" damage="13" amount="oo"/>
+        <item slot="2" material="wool" damage="14" amount="oo"/>
+        <item slot="3" material="stained clay" damage="0" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-49">
+        <clear/>
+        <item slot="0" material="wool" damage="0" amount="oo"/>
+        <item slot="1" material="wool" damage="2" amount="oo"/>
+        <item slot="2" material="wool" damage="4" amount="oo"/>
+        <item slot="3" material="wool" damage="6" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-50">
+        <clear/>
+        <item slot="0" material="wool" damage="1" amount="oo"/>
+        <item slot="1" material="wool" damage="3" amount="oo"/>
+        <item slot="2" material="wool" damage="11" amount="oo"/>
+        <item slot="3" material="stained clay" damage="2" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-51">
+        <clear/>
+        <item slot="0" material="wool" damage="9" amount="oo"/>
+        <item slot="1" material="wool" damage="10" amount="oo"/>
+        <item slot="2" material="wool" damage="14" amount="oo"/>
+        <item slot="3" material="stained clay" damage="4" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-52">
+        <clear/>
+        <item slot="0" material="wool" damage="1" amount="oo"/>
+        <item slot="1" material="stained clay" damage="14" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-53">
+        <clear/>
+        <item slot="0" material="wool" damage="6" amount="oo"/>
+        <item slot="1" material="wool" damage="14" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-54">
+        <clear/>
+        <item slot="0" material="wool" damage="5" amount="oo"/>
+        <item slot="1" material="stained clay" damage="14" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-55">
+        <clear/>
+        <item slot="0" material="wool" damage="4" amount="oo"/>
+        <item slot="1" material="wool" damage="14" amount="oo"/>
+        <item slot="2" material="stained clay" damage="12" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-56">
+        <clear/>
+        <item slot="0" material="wool" damage="1" amount="oo"/>
+        <item slot="1" material="wool" damage="6" amount="oo"/>
+        <item slot="2" material="wool" damage="10" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-57">
+        <clear/>
+        <item slot="0" material="wool" damage="0" amount="oo"/>
+        <item slot="1" material="wool" damage="4" amount="oo"/>
+        <item slot="2" material="stained clay" damage="10" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-58">
+        <clear/>
+        <item slot="0" material="wool" damage="3" amount="oo"/>
+        <item slot="1" material="wool" damage="13" amount="oo"/>
+        <item slot="2" material="stained clay" damage="15" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-59">
+        <clear/>
+        <item slot="0" material="wool" damage="3" amount="oo"/>
+        <item slot="1" material="wool" damage="13" amount="oo"/>
+        <item slot="2" material="wool" damage="14" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-60">
+        <clear/>
+        <item slot="0" material="wool" damage="0" amount="oo"/>
+        <item slot="1" material="wool" damage="2" amount="oo"/>
+        <item slot="2" material="wool" damage="5" amount="oo"/>
+        <item slot="3" material="stained clay" damage="3" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-61">
+        <clear/>
+        <item slot="0" material="wool" damage="0" amount="oo"/>
+        <item slot="1" material="wool" damage="4" amount="oo"/>
+        <item slot="2" material="wool" damage="15" amount="oo"/>
+        <item slot="3" material="stained clay" damage="5" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-62">
+        <clear/>
+        <item slot="0" material="wool" damage="1" amount="oo"/>
+        <item slot="1" material="wool" damage="2" amount="oo"/>
+        <item slot="2" material="wool" damage="5" amount="oo"/>
+        <item slot="3" material="stained clay" damage="0" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-63">
+        <clear/>
+        <item slot="0" material="wool" damage="0" amount="oo"/>
+        <item slot="1" material="wool" damage="4" amount="oo"/>
+        <item slot="2" material="wool" damage="5" amount="oo"/>
+        <item slot="3" material="stained clay" damage="13" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-64">
+        <clear/>
+        <item slot="0" material="wool" damage="1" amount="oo"/>
+        <item slot="1" material="wool" damage="5" amount="oo"/>
+        <item slot="2" material="wool" damage="6" amount="oo"/>
+        <item slot="3" material="wool" damage="9" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-65">
+        <clear/>
+        <item slot="0" material="wool" damage="0" amount="oo"/>
+        <item slot="1" material="wool" damage="2" amount="oo"/>
+        <item slot="2" material="wool" damage="9" amount="oo"/>
+        <item slot="3" material="wool" damage="15" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-66">
+        <clear/>
+        <item slot="0" material="wool" damage="9" amount="oo"/>
+        <item slot="1" material="wool" damage="11" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-67">
+        <clear/>
+        <item slot="0" material="wool" damage="6" amount="oo"/>
+        <item slot="1" material="stained clay" damage="5" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-68">
+        <clear/>
+        <item slot="0" material="wool" damage="11" amount="oo"/>
+        <item slot="1" material="wool" damage="13" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-69">
+        <clear/>
+        <item slot="0" material="wool" damage="2" amount="oo"/>
+        <item slot="1" material="wool" damage="7" amount="oo"/>
+        <item slot="2" material="wool" damage="14" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-70">
+        <clear/>
+        <item slot="0" material="wool" damage="3" amount="oo"/>
+        <item slot="1" material="wool" damage="5" amount="oo"/>
+        <item slot="2" material="wool" damage="6" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-71">
+        <clear/>
+        <item slot="0" material="wool" damage="5" amount="oo"/>
+        <item slot="1" material="stained clay" damage="0" amount="oo"/>
+        <item slot="2" material="stained clay" damage="12" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-72">
+        <clear/>
+        <item slot="0" material="wool" damage="4" amount="oo"/>
+        <item slot="1" material="wool" damage="14" amount="oo"/>
+        <item slot="2" material="stained clay" damage="7" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-73">
+        <clear/>
+        <item slot="0" material="wool" damage="4" amount="oo"/>
+        <item slot="1" material="wool" damage="13" amount="oo"/>
+        <item slot="2" material="wool" damage="14" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-74">
+        <clear/>
+        <item slot="0" material="wool" damage="4" amount="oo"/>
+        <item slot="1" material="wool" damage="9" amount="oo"/>
+        <item slot="2" material="wool" damage="14" amount="oo"/>
+        <item slot="3" material="stained clay" damage="15" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-75">
+        <clear/>
+        <item slot="0" material="wool" damage="0" amount="oo"/>
+        <item slot="1" material="wool" damage="5" amount="oo"/>
+        <item slot="2" material="wool" damage="10" amount="oo"/>
+        <item slot="3" material="stained clay" damage="3" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-76">
+        <clear/>
+        <item slot="0" material="wool" damage="3" amount="oo"/>
+        <item slot="1" material="wool" damage="4" amount="oo"/>
+        <item slot="2" material="wool" damage="6" amount="oo"/>
+        <item slot="3" material="stained clay" damage="5" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-77">
+        <clear/>
+        <item slot="0" material="wool" damage="0" amount="oo"/>
+        <item slot="1" material="wool" damage="6" amount="oo"/>
+        <item slot="2" material="wool" damage="10" amount="oo"/>
+        <item slot="3" material="stained clay" damage="9" amount="oo"/>
+    </kit>
+    <kit id="pr-kit-paint-78">
+        <clear/>
+        <item slot="0" material="wool" damage="1" amount="oo"/>
+        <item slot="1" material="wool" damage="5" amount="oo"/>
+        <item slot="2" material="wool" damage="9" amount="oo"/>
+        <item slot="3" material="stained clay" damage="6" amount="oo"/>
+    </kit>
+</kits>
+<spawns>
+    <spawns kit="pr-kit-spawn" yaw="0" pitch="0" exclusive="true" persistent="true">
+        <spawn><region><point>5.5,41,6</point></region></spawn>
+        <spawn><region><point>26.5,41,6</point></region></spawn>
+        <spawn><region><point>47.5,41,6</point></region></spawn>
+        <spawn><region><point>68.5,41,6</point></region></spawn>
+        <spawn><region><point>89.5,41,6</point></region></spawn>
+        <spawn><region><point>110.5,41,6</point></region></spawn>
+        <spawn><region><point>131.5,41,6</point></region></spawn>
+        <spawn><region><point>152.5,41,6</point></region></spawn>
+        <spawn><region><point>173.5,41,6</point></region></spawn>
+        <spawn><region><point>194.5,41,6</point></region></spawn>
+        <spawn><region><point>215.5,41,6</point></region></spawn>
+        <spawn><region><point>236.5,41,6</point></region></spawn>
+        <spawn><region><point>257.5,41,6</point></region></spawn>
+        <spawn><region><point>278.5,41,6</point></region></spawn>
+        <spawn><region><point>299.5,41,6</point></region></spawn>
+        <spawn><region><point>320.5,41,6</point></region></spawn>
+        <spawn><region><point>341.5,41,6</point></region></spawn>
+        <spawn><region><point>362.5,41,6</point></region></spawn>
+        <spawn><region><point>383.5,41,6</point></region></spawn>
+        <spawn><region><point>404.5,41,6</point></region></spawn>
+        <spawn><region><point>425.5,41,6</point></region></spawn>
+        <spawn><region><point>446.5,41,6</point></region></spawn>
+        <spawn><region><point>467.5,41,6</point></region></spawn>
+        <spawn><region><point>488.5,41,6</point></region></spawn>
+        <spawn><region><point>509.5,41,6</point></region></spawn>
+        <spawn><region><point>530.5,41,6</point></region></spawn>
+        <spawn><region><point>551.5,41,6</point></region></spawn>
+        <spawn><region><point>572.5,41,6</point></region></spawn>
+        <spawn><region><point>593.5,41,6</point></region></spawn>
+        <spawn><region><point>614.5,41,6</point></region></spawn>
+        <spawn><region><point>635.5,41,6</point></region></spawn>
+        <spawn><region><point>656.5,41,6</point></region></spawn>
+        <spawn><region><point>677.5,41,6</point></region></spawn>
+        <spawn><region><point>698.5,41,6</point></region></spawn>
+        <spawn><region><point>719.5,41,6</point></region></spawn>
+        <spawn><region><point>740.5,41,6</point></region></spawn>
+        <spawn><region><point>761.5,41,6</point></region></spawn>
+        <spawn><region><point>782.5,41,6</point></region></spawn>
+        <spawn><region><point>803.5,41,6</point></region></spawn>
+        <spawn><region><point>824.5,41,6</point></region></spawn>
+        <spawn><region><point>845.5,41,6</point></region></spawn>
+        <spawn><region><point>866.5,41,6</point></region></spawn>
+        <spawn><region><point>887.5,41,6</point></region></spawn>
+        <spawn><region><point>908.5,41,6</point></region></spawn>
+        <spawn><region><point>929.5,41,6</point></region></spawn>
+        <spawn><region><point>950.5,41,6</point></region></spawn>
+        <spawn><region><point>971.5,41,6</point></region></spawn>
+        <spawn><region><point>992.5,41,6</point></region></spawn>
+        <spawn><region><point>1013.5,41,6</point></region></spawn>
+        <spawn><region><point>1034.5,41,6</point></region></spawn>
+    </spawns>
+    <default kit="pr-kit-observer" yaw="0" pitch="15">
+        <region>
+            <point>520.5,66,-12.5</point>
+        </region>
+    </default>
+</spawns>
+<regions>
+    <cuboid id="pr-canvas-1" min="3,43,21" max="8,48,22"/>
+    <cuboid id="pr-canvas-2" min="3,43,31" max="8,48,32"/>
+    <cuboid id="pr-canvas-3" min="3,43,41" max="8,48,42"/>
+    <cuboid id="pr-canvas-4" min="3,43,51" max="8,48,52"/>
+    <cuboid id="pr-canvas-5" min="3,43,61" max="8,48,62"/>
+    <cuboid id="pr-canvas-6" min="3,43,71" max="8,48,72"/>
+    <cuboid id="pr-canvas-7" min="3,43,81" max="8,48,82"/>
+    <cuboid id="pr-canvas-8" min="3,43,91" max="8,48,92"/>
+    <cuboid id="pr-canvas-9" min="3,43,101" max="8,48,102"/>
+    <cuboid id="pr-canvas-10" min="3,43,111" max="8,48,112"/>
+    <cuboid id="pr-canvas-11" min="3,43,121" max="8,48,122"/>
+    <cuboid id="pr-canvas-12" min="3,43,131" max="8,48,132"/>
+    <cuboid id="pr-canvas-13" min="3,43,141" max="8,48,142"/>
+    <cuboid id="pr-canvas-14" min="3,43,151" max="8,48,152"/>
+    <cuboid id="pr-canvas-15" min="3,43,161" max="8,48,162"/>
+    <cuboid id="pr-canvas-16" min="3,43,171" max="8,48,172"/>
+    <cuboid id="pr-canvas-17" min="3,43,181" max="8,48,182"/>
+    <cuboid id="pr-canvas-18" min="3,43,191" max="8,48,192"/>
+    <cuboid id="pr-canvas-19" min="3,43,201" max="8,48,202"/>
+    <cuboid id="pr-canvas-20" min="3,43,211" max="8,48,212"/>
+    <cuboid id="pr-canvas-21" min="3,43,221" max="8,48,222"/>
+    <cuboid id="pr-canvas-22" min="3,43,231" max="8,48,232"/>
+    <cuboid id="pr-canvas-23" min="3,43,241" max="8,48,242"/>
+    <cuboid id="pr-canvas-24" min="3,43,251" max="8,48,252"/>
+    <cuboid id="pr-canvas-25" min="3,43,261" max="8,48,262"/>
+    <cuboid id="pr-interior-1" min="1,41,1" max="10,50,21"/>
+    <cuboid id="pr-interior-2" min="1,41,23" max="10,50,31"/>
+    <cuboid id="pr-interior-3" min="1,41,33" max="10,50,41"/>
+    <cuboid id="pr-interior-4" min="1,41,43" max="10,50,51"/>
+    <cuboid id="pr-interior-5" min="1,41,53" max="10,50,61"/>
+    <cuboid id="pr-interior-6" min="1,41,63" max="10,50,71"/>
+    <cuboid id="pr-interior-7" min="1,41,73" max="10,50,81"/>
+    <cuboid id="pr-interior-8" min="1,41,83" max="10,50,91"/>
+    <cuboid id="pr-interior-9" min="1,41,93" max="10,50,101"/>
+    <cuboid id="pr-interior-10" min="1,41,103" max="10,50,111"/>
+    <cuboid id="pr-interior-11" min="1,41,113" max="10,50,121"/>
+    <cuboid id="pr-interior-12" min="1,41,123" max="10,50,131"/>
+    <cuboid id="pr-interior-13" min="1,41,133" max="10,50,141"/>
+    <cuboid id="pr-interior-14" min="1,41,143" max="10,50,151"/>
+    <cuboid id="pr-interior-15" min="1,41,153" max="10,50,161"/>
+    <cuboid id="pr-interior-16" min="1,41,163" max="10,50,171"/>
+    <cuboid id="pr-interior-17" min="1,41,173" max="10,50,181"/>
+    <cuboid id="pr-interior-18" min="1,41,183" max="10,50,191"/>
+    <cuboid id="pr-interior-19" min="1,41,193" max="10,50,201"/>
+    <cuboid id="pr-interior-20" min="1,41,203" max="10,50,211"/>
+    <cuboid id="pr-interior-21" min="1,41,213" max="10,50,221"/>
+    <cuboid id="pr-interior-22" min="1,41,223" max="10,50,231"/>
+    <cuboid id="pr-interior-23" min="1,41,233" max="10,50,241"/>
+    <cuboid id="pr-interior-24" min="1,41,243" max="10,50,251"/>
+    <cuboid id="pr-interior-25" min="1,41,253" max="10,50,261"/>
+    <cuboid id="pr-interior-26" min="1,41,263" max="10,50,283"/>
+    <cuboid id="pr-wall-1-canvas" min="3,43,21" max="8,48,22"/>
+    <cuboid id="pr-wall-1-guide" min="3,43,22" max="8,48,23"/>
+    <cuboid id="pr-wall-2-canvas" min="3,43,31" max="8,48,32"/>
+    <cuboid id="pr-wall-2-guide" min="3,43,32" max="8,48,33"/>
+    <cuboid id="pr-wall-3-canvas" min="3,43,41" max="8,48,42"/>
+    <cuboid id="pr-wall-3-guide" min="3,43,42" max="8,48,43"/>
+    <cuboid id="pr-wall-4-canvas" min="3,43,51" max="8,48,52"/>
+    <cuboid id="pr-wall-4-guide" min="3,43,52" max="8,48,53"/>
+    <cuboid id="pr-wall-5-canvas" min="3,43,61" max="8,48,62"/>
+    <cuboid id="pr-wall-5-guide" min="3,43,62" max="8,48,63"/>
+    <cuboid id="pr-wall-6-canvas" min="3,43,71" max="8,48,72"/>
+    <cuboid id="pr-wall-6-guide" min="3,43,72" max="8,48,73"/>
+    <cuboid id="pr-wall-7-canvas" min="3,43,81" max="8,48,82"/>
+    <cuboid id="pr-wall-7-guide" min="3,43,82" max="8,48,83"/>
+    <cuboid id="pr-wall-8-canvas" min="3,43,91" max="8,48,92"/>
+    <cuboid id="pr-wall-8-guide" min="3,43,92" max="8,48,93"/>
+    <cuboid id="pr-wall-9-canvas" min="3,43,101" max="8,48,102"/>
+    <cuboid id="pr-wall-9-guide" min="3,43,102" max="8,48,103"/>
+    <cuboid id="pr-wall-10-canvas" min="3,43,111" max="8,48,112"/>
+    <cuboid id="pr-wall-10-guide" min="3,43,112" max="8,48,113"/>
+    <cuboid id="pr-wall-11-canvas" min="3,43,121" max="8,48,122"/>
+    <cuboid id="pr-wall-11-guide" min="3,43,122" max="8,48,123"/>
+    <cuboid id="pr-wall-12-canvas" min="3,43,131" max="8,48,132"/>
+    <cuboid id="pr-wall-12-guide" min="3,43,132" max="8,48,133"/>
+    <cuboid id="pr-wall-13-canvas" min="3,43,141" max="8,48,142"/>
+    <cuboid id="pr-wall-13-guide" min="3,43,142" max="8,48,143"/>
+    <cuboid id="pr-wall-14-canvas" min="3,43,151" max="8,48,152"/>
+    <cuboid id="pr-wall-14-guide" min="3,43,152" max="8,48,153"/>
+    <cuboid id="pr-wall-15-canvas" min="3,43,161" max="8,48,162"/>
+    <cuboid id="pr-wall-15-guide" min="3,43,162" max="8,48,163"/>
+    <cuboid id="pr-wall-16-canvas" min="3,43,171" max="8,48,172"/>
+    <cuboid id="pr-wall-16-guide" min="3,43,172" max="8,48,173"/>
+    <cuboid id="pr-wall-17-canvas" min="3,43,181" max="8,48,182"/>
+    <cuboid id="pr-wall-17-guide" min="3,43,182" max="8,48,183"/>
+    <cuboid id="pr-wall-18-canvas" min="3,43,191" max="8,48,192"/>
+    <cuboid id="pr-wall-18-guide" min="3,43,192" max="8,48,193"/>
+    <cuboid id="pr-wall-19-canvas" min="3,43,201" max="8,48,202"/>
+    <cuboid id="pr-wall-19-guide" min="3,43,202" max="8,48,203"/>
+    <cuboid id="pr-wall-20-canvas" min="3,43,211" max="8,48,212"/>
+    <cuboid id="pr-wall-20-guide" min="3,43,212" max="8,48,213"/>
+    <cuboid id="pr-wall-21-canvas" min="3,43,221" max="8,48,222"/>
+    <cuboid id="pr-wall-21-guide" min="3,43,222" max="8,48,223"/>
+    <cuboid id="pr-wall-22-canvas" min="3,43,231" max="8,48,232"/>
+    <cuboid id="pr-wall-22-guide" min="3,43,232" max="8,48,233"/>
+    <cuboid id="pr-wall-23-canvas" min="3,43,241" max="8,48,242"/>
+    <cuboid id="pr-wall-23-guide" min="3,43,242" max="8,48,243"/>
+    <cuboid id="pr-wall-24-canvas" min="3,43,251" max="8,48,252"/>
+    <cuboid id="pr-wall-24-guide" min="3,43,252" max="8,48,253"/>
+    <cuboid id="pr-wall-25-canvas" min="3,43,261" max="8,48,262"/>
+    <cuboid id="pr-wall-25-guide" min="3,43,262" max="8,48,263"/>
+    <union id="pr-interior">
+        <region id="pr-interior-1"/>
+        <region id="pr-interior-2"/>
+        <region id="pr-interior-3"/>
+        <region id="pr-interior-4"/>
+        <region id="pr-interior-5"/>
+        <region id="pr-interior-6"/>
+        <region id="pr-interior-7"/>
+        <region id="pr-interior-8"/>
+        <region id="pr-interior-9"/>
+        <region id="pr-interior-10"/>
+        <region id="pr-interior-11"/>
+        <region id="pr-interior-12"/>
+        <region id="pr-interior-13"/>
+        <region id="pr-interior-14"/>
+        <region id="pr-interior-15"/>
+        <region id="pr-interior-16"/>
+        <region id="pr-interior-17"/>
+        <region id="pr-interior-18"/>
+        <region id="pr-interior-19"/>
+        <region id="pr-interior-20"/>
+        <region id="pr-interior-21"/>
+        <region id="pr-interior-22"/>
+        <region id="pr-interior-23"/>
+        <region id="pr-interior-24"/>
+        <region id="pr-interior-25"/>
+        <region id="pr-interior-26"/>
+        <region id="pr-wall-1-canvas"/>
+        <region id="pr-wall-1-guide"/>
+        <region id="pr-wall-2-canvas"/>
+        <region id="pr-wall-2-guide"/>
+        <region id="pr-wall-3-canvas"/>
+        <region id="pr-wall-3-guide"/>
+        <region id="pr-wall-4-canvas"/>
+        <region id="pr-wall-4-guide"/>
+        <region id="pr-wall-5-canvas"/>
+        <region id="pr-wall-5-guide"/>
+        <region id="pr-wall-6-canvas"/>
+        <region id="pr-wall-6-guide"/>
+        <region id="pr-wall-7-canvas"/>
+        <region id="pr-wall-7-guide"/>
+        <region id="pr-wall-8-canvas"/>
+        <region id="pr-wall-8-guide"/>
+        <region id="pr-wall-9-canvas"/>
+        <region id="pr-wall-9-guide"/>
+        <region id="pr-wall-10-canvas"/>
+        <region id="pr-wall-10-guide"/>
+        <region id="pr-wall-11-canvas"/>
+        <region id="pr-wall-11-guide"/>
+        <region id="pr-wall-12-canvas"/>
+        <region id="pr-wall-12-guide"/>
+        <region id="pr-wall-13-canvas"/>
+        <region id="pr-wall-13-guide"/>
+        <region id="pr-wall-14-canvas"/>
+        <region id="pr-wall-14-guide"/>
+        <region id="pr-wall-15-canvas"/>
+        <region id="pr-wall-15-guide"/>
+        <region id="pr-wall-16-canvas"/>
+        <region id="pr-wall-16-guide"/>
+        <region id="pr-wall-17-canvas"/>
+        <region id="pr-wall-17-guide"/>
+        <region id="pr-wall-18-canvas"/>
+        <region id="pr-wall-18-guide"/>
+        <region id="pr-wall-19-canvas"/>
+        <region id="pr-wall-19-guide"/>
+        <region id="pr-wall-20-canvas"/>
+        <region id="pr-wall-20-guide"/>
+        <region id="pr-wall-21-canvas"/>
+        <region id="pr-wall-21-guide"/>
+        <region id="pr-wall-22-canvas"/>
+        <region id="pr-wall-22-guide"/>
+        <region id="pr-wall-23-canvas"/>
+        <region id="pr-wall-23-guide"/>
+        <region id="pr-wall-24-canvas"/>
+        <region id="pr-wall-24-guide"/>
+        <region id="pr-wall-25-canvas"/>
+        <region id="pr-wall-25-guide"/>
+    </union>
+    <union id="pr-canvas">
+        <region id="pr-canvas-1"/>
+        <region id="pr-canvas-2"/>
+        <region id="pr-canvas-3"/>
+        <region id="pr-canvas-4"/>
+        <region id="pr-canvas-5"/>
+        <region id="pr-canvas-6"/>
+        <region id="pr-canvas-7"/>
+        <region id="pr-canvas-8"/>
+        <region id="pr-canvas-9"/>
+        <region id="pr-canvas-10"/>
+        <region id="pr-canvas-11"/>
+        <region id="pr-canvas-12"/>
+        <region id="pr-canvas-13"/>
+        <region id="pr-canvas-14"/>
+        <region id="pr-canvas-15"/>
+        <region id="pr-canvas-16"/>
+        <region id="pr-canvas-17"/>
+        <region id="pr-canvas-18"/>
+        <region id="pr-canvas-19"/>
+        <region id="pr-canvas-20"/>
+        <region id="pr-canvas-21"/>
+        <region id="pr-canvas-22"/>
+        <region id="pr-canvas-23"/>
+        <region id="pr-canvas-24"/>
+        <region id="pr-canvas-25"/>
+    </union>
+    <union id="pr-lanes-interior">
+        <region id="pr-interior"/>
+        <translate offset="21,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="42,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="63,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="84,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="105,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="126,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="147,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="168,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="189,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="210,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="231,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="252,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="273,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="294,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="315,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="336,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="357,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="378,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="399,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="420,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="441,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="462,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="483,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="504,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="525,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="546,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="567,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="588,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="609,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="630,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="651,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="672,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="693,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="714,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="735,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="756,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="777,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="798,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="819,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="840,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="861,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="882,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="903,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="924,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="945,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="966,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="987,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="1008,0,0">
+            <region id="pr-interior"/>
+        </translate>
+        <translate offset="1029,0,0">
+            <region id="pr-interior"/>
+        </translate>
+    </union>
+    <union id="pr-lanes-canvas">
+        <region id="pr-canvas"/>
+        <translate offset="21,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="42,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="63,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="84,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="105,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="126,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="147,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="168,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="189,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="210,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="231,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="252,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="273,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="294,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="315,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="336,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="357,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="378,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="399,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="420,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="441,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="462,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="483,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="504,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="525,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="546,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="567,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="588,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="609,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="630,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="651,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="672,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="693,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="714,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="735,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="756,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="777,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="798,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="819,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="840,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="861,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="882,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="903,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="924,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="945,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="966,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="987,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="1008,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+        <translate offset="1029,0,0">
+            <region id="pr-canvas"/>
+        </translate>
+    </union>
+    <union id="pr-guides">
+        <region id="pr-wall-1-guide"/>
+        <region id="pr-wall-2-guide"/>
+        <region id="pr-wall-3-guide"/>
+        <region id="pr-wall-4-guide"/>
+        <region id="pr-wall-5-guide"/>
+        <region id="pr-wall-6-guide"/>
+        <region id="pr-wall-7-guide"/>
+        <region id="pr-wall-8-guide"/>
+        <region id="pr-wall-9-guide"/>
+        <region id="pr-wall-10-guide"/>
+        <region id="pr-wall-11-guide"/>
+        <region id="pr-wall-12-guide"/>
+        <region id="pr-wall-13-guide"/>
+        <region id="pr-wall-14-guide"/>
+        <region id="pr-wall-15-guide"/>
+        <region id="pr-wall-16-guide"/>
+        <region id="pr-wall-17-guide"/>
+        <region id="pr-wall-18-guide"/>
+        <region id="pr-wall-19-guide"/>
+        <region id="pr-wall-20-guide"/>
+        <region id="pr-wall-21-guide"/>
+        <region id="pr-wall-22-guide"/>
+        <region id="pr-wall-23-guide"/>
+        <region id="pr-wall-24-guide"/>
+        <region id="pr-wall-25-guide"/>
+    </union>
+    <translate id="pr-strip-src-1" offset="-21,0,-420">
+        <region id="pr-guides"/>
+    </translate>
+    <translate id="pr-strip-src-2" offset="-42,0,-420">
+        <region id="pr-guides"/>
+    </translate>
+    <translate id="pr-strip-src-3" offset="-63,0,-420">
+        <region id="pr-guides"/>
+    </translate>
+    <translate id="pr-strip-src-4" offset="-84,0,-420">
+        <region id="pr-guides"/>
+    </translate>
+    <translate id="pr-strip-src-5" offset="-105,0,-420">
+        <region id="pr-guides"/>
+    </translate>
+    <apply region="pr-lanes-interior" leave="pr-flt-done"/>
+    <apply region="pr-lanes-canvas" block="always"/>
+    <apply block="never"/>
+</regions>
+<itemremove>
+    <item>wool</item>
+    <item>stained clay</item>
+</itemremove>
+<structures>
+    <structure id="pr-st-strip-1" region="pr-strip-src-1" air="true" clear="false"/>
+    <structure id="pr-st-strip-2" region="pr-strip-src-2" air="true" clear="false"/>
+    <structure id="pr-st-strip-3" region="pr-strip-src-3" air="true" clear="false"/>
+    <structure id="pr-st-strip-4" region="pr-strip-src-4" air="true" clear="false"/>
+    <structure id="pr-st-strip-5" region="pr-strip-src-5" air="true" clear="false"/>
+</structures>
+<portals>
+    <portal x="@520.5" y="@66" z="@-12.5" yaw="@0" pitch="@15" sound="false">
+        <region>
+            <below y="0"/>
+        </region>
+    </portal>
+</portals>
+<filters>
+    <material id="pr-flt-m-w0">wool:0</material>
+    <material id="pr-flt-m-w1">wool:1</material>
+    <material id="pr-flt-m-w2">wool:2</material>
+    <material id="pr-flt-m-w3">wool:3</material>
+    <material id="pr-flt-m-w4">wool:4</material>
+    <material id="pr-flt-m-w5">wool:5</material>
+    <material id="pr-flt-m-w6">wool:6</material>
+    <material id="pr-flt-m-w7">wool:7</material>
+    <material id="pr-flt-m-w8">wool:8</material>
+    <material id="pr-flt-m-w9">wool:9</material>
+    <material id="pr-flt-m-w10">wool:10</material>
+    <material id="pr-flt-m-w11">wool:11</material>
+    <material id="pr-flt-m-w12">wool:12</material>
+    <material id="pr-flt-m-w13">wool:13</material>
+    <material id="pr-flt-m-w14">wool:14</material>
+    <material id="pr-flt-m-w15">wool:15</material>
+    <material id="pr-flt-m-c0">stained clay:0</material>
+    <material id="pr-flt-m-c1">stained clay:1</material>
+    <material id="pr-flt-m-c2">stained clay:2</material>
+    <material id="pr-flt-m-c3">stained clay:3</material>
+    <material id="pr-flt-m-c4">stained clay:4</material>
+    <material id="pr-flt-m-c5">stained clay:5</material>
+    <material id="pr-flt-m-c6">stained clay:6</material>
+    <material id="pr-flt-m-c7">stained clay:7</material>
+    <material id="pr-flt-m-c8">stained clay:8</material>
+    <material id="pr-flt-m-c9">stained clay:9</material>
+    <material id="pr-flt-m-c10">stained clay:10</material>
+    <material id="pr-flt-m-c11">stained clay:11</material>
+    <material id="pr-flt-m-c12">stained clay:12</material>
+    <material id="pr-flt-m-c13">stained clay:13</material>
+    <material id="pr-flt-m-c14">stained clay:14</material>
+    <material id="pr-flt-m-c15">stained clay:15</material>
+    <material id="pr-flt-ok-mark">emerald block</material>
+    <material id="pr-flt-done-mark">gold block</material>
+    <any id="pr-flt-slot-ok">
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-w0"/><offset vector="~0,~20,~1" filter="pr-flt-m-w0"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-w1"/><offset vector="~0,~20,~1" filter="pr-flt-m-w1"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-w2"/><offset vector="~0,~20,~1" filter="pr-flt-m-w2"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-w3"/><offset vector="~0,~20,~1" filter="pr-flt-m-w3"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-w4"/><offset vector="~0,~20,~1" filter="pr-flt-m-w4"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-w5"/><offset vector="~0,~20,~1" filter="pr-flt-m-w5"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-w6"/><offset vector="~0,~20,~1" filter="pr-flt-m-w6"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-w7"/><offset vector="~0,~20,~1" filter="pr-flt-m-w7"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-w8"/><offset vector="~0,~20,~1" filter="pr-flt-m-w8"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-w9"/><offset vector="~0,~20,~1" filter="pr-flt-m-w9"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-w10"/><offset vector="~0,~20,~1" filter="pr-flt-m-w10"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-w11"/><offset vector="~0,~20,~1" filter="pr-flt-m-w11"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-w12"/><offset vector="~0,~20,~1" filter="pr-flt-m-w12"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-w13"/><offset vector="~0,~20,~1" filter="pr-flt-m-w13"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-w14"/><offset vector="~0,~20,~1" filter="pr-flt-m-w14"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-w15"/><offset vector="~0,~20,~1" filter="pr-flt-m-w15"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-c0"/><offset vector="~0,~20,~1" filter="pr-flt-m-c0"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-c1"/><offset vector="~0,~20,~1" filter="pr-flt-m-c1"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-c2"/><offset vector="~0,~20,~1" filter="pr-flt-m-c2"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-c3"/><offset vector="~0,~20,~1" filter="pr-flt-m-c3"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-c4"/><offset vector="~0,~20,~1" filter="pr-flt-m-c4"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-c5"/><offset vector="~0,~20,~1" filter="pr-flt-m-c5"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-c6"/><offset vector="~0,~20,~1" filter="pr-flt-m-c6"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-c7"/><offset vector="~0,~20,~1" filter="pr-flt-m-c7"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-c8"/><offset vector="~0,~20,~1" filter="pr-flt-m-c8"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-c9"/><offset vector="~0,~20,~1" filter="pr-flt-m-c9"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-c10"/><offset vector="~0,~20,~1" filter="pr-flt-m-c10"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-c11"/><offset vector="~0,~20,~1" filter="pr-flt-m-c11"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-c12"/><offset vector="~0,~20,~1" filter="pr-flt-m-c12"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-c13"/><offset vector="~0,~20,~1" filter="pr-flt-m-c13"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-c14"/><offset vector="~0,~20,~1" filter="pr-flt-m-c14"/></all>
+        <all><offset vector="~0,~20,~0" filter="pr-flt-m-c15"/><offset vector="~0,~20,~1" filter="pr-flt-m-c15"/></all>
+    </any>
+    <not id="pr-flt-slot-bad">
+        <filter id="pr-flt-slot-ok"/>
+    </not>
+    <all id="pr-flt-all-ok">
+        <offset vector="~-2,~3,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~-1,~3,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~0,~3,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~1,~3,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~2,~3,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~-2,~4,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~-1,~4,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~0,~4,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~1,~4,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~2,~4,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~-2,~5,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~-1,~5,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~0,~5,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~1,~5,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~2,~5,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~-2,~6,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~-1,~6,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~0,~6,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~1,~6,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~2,~6,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~-2,~7,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~-1,~7,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~0,~7,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~1,~7,~0" filter="pr-flt-ok-mark"/>
+        <offset vector="~2,~7,~0" filter="pr-flt-ok-mark"/>
+    </all>
+    <not id="pr-flt-not-all-ok">
+        <filter id="pr-flt-all-ok"/>
+    </not>
+    <any id="pr-flt-spread">
+        <offset vector="~1,~0,~0" filter="pr-flt-done-mark"/>
+        <offset vector="~-1,~0,~0" filter="pr-flt-done-mark"/>
+    </any>
+    <variable id="pr-flt-strip-1" var="pr_strip">1</variable>
+    <variable id="pr-flt-strip-2" var="pr_strip">2</variable>
+    <variable id="pr-flt-strip-3" var="pr_strip">3</variable>
+    <variable id="pr-flt-strip-4" var="pr_strip">4</variable>
+    <variable id="pr-flt-strip-5" var="pr_strip">5</variable>
+    <variable id="pr-flt-strip-ready" var="pr_strip">[1,5]</variable>
+    <variable id="pr-flt-cell-1" var="pr_cell">1</variable>
+    <variable id="pr-flt-cell-2" var="pr_cell">2</variable>
+    <variable id="pr-flt-cell-3" var="pr_cell">3</variable>
+    <variable id="pr-flt-cell-4" var="pr_cell">4</variable>
+    <variable id="pr-flt-cell-5" var="pr_cell">5</variable>
+    <variable id="pr-flt-cell-6" var="pr_cell">6</variable>
+    <variable id="pr-flt-cell-7" var="pr_cell">7</variable>
+    <variable id="pr-flt-cell-8" var="pr_cell">8</variable>
+    <variable id="pr-flt-cell-9" var="pr_cell">9</variable>
+    <variable id="pr-flt-cell-10" var="pr_cell">10</variable>
+    <variable id="pr-flt-cell-11" var="pr_cell">11</variable>
+    <variable id="pr-flt-cell-12" var="pr_cell">12</variable>
+    <variable id="pr-flt-cell-13" var="pr_cell">13</variable>
+    <variable id="pr-flt-cell-14" var="pr_cell">14</variable>
+    <variable id="pr-flt-cell-15" var="pr_cell">15</variable>
+    <variable id="pr-flt-cell-16" var="pr_cell">16</variable>
+    <variable id="pr-flt-cell-17" var="pr_cell">17</variable>
+    <variable id="pr-flt-cell-18" var="pr_cell">18</variable>
+    <variable id="pr-flt-cell-19" var="pr_cell">19</variable>
+    <variable id="pr-flt-cell-20" var="pr_cell">20</variable>
+    <variable id="pr-flt-cell-21" var="pr_cell">21</variable>
+    <variable id="pr-flt-cell-22" var="pr_cell">22</variable>
+    <variable id="pr-flt-cell-23" var="pr_cell">23</variable>
+    <variable id="pr-flt-cell-24" var="pr_cell">24</variable>
+    <variable id="pr-flt-cell-25" var="pr_cell">25</variable>
+    <variable id="pr-flt-cell-26" var="pr_cell">26</variable>
+    <variable id="pr-flt-painting" var="pr_cell">[1,25]</variable>
+    <not id="pr-flt-kit-stale">
+        <variable value="pr_kit - pr_cell" scope="player">0</variable>
+    </not>
+    <any id="pr-flt-solved">
+        <all><filter id="pr-flt-cell-1"/><offset vector="~0,20,21" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-2"/><offset vector="~0,20,31" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-3"/><offset vector="~0,20,41" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-4"/><offset vector="~0,20,51" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-5"/><offset vector="~0,20,61" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-6"/><offset vector="~0,20,71" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-7"/><offset vector="~0,20,81" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-8"/><offset vector="~0,20,91" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-9"/><offset vector="~0,20,101" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-10"/><offset vector="~0,20,111" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-11"/><offset vector="~0,20,121" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-12"/><offset vector="~0,20,131" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-13"/><offset vector="~0,20,141" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-14"/><offset vector="~0,20,151" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-15"/><offset vector="~0,20,161" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-16"/><offset vector="~0,20,171" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-17"/><offset vector="~0,20,181" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-18"/><offset vector="~0,20,191" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-19"/><offset vector="~0,20,201" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-20"/><offset vector="~0,20,211" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-21"/><offset vector="~0,20,221" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-22"/><offset vector="~0,20,231" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-23"/><offset vector="~0,20,241" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-24"/><offset vector="~0,20,251" filter="pr-flt-done-mark"/></all>
+        <all><filter id="pr-flt-cell-25"/><offset vector="~0,20,261" filter="pr-flt-done-mark"/></all>
+    </any>
+    <all id="pr-flt-in-finish">
+        <filter id="pr-flt-cell-26"/>
+        <variable var="pr_done">0</variable>
+        <variable var="player.z">[264,oo)</variable>
+    </all>
+    <variable id="pr-flt-no-finisher" var="pr_fin">0</variable>
+    <variable id="pr-flt-done" var="pr_done">1</variable>
+    <variable id="pr-flt-bonus-left" var="pr_bonus_pool">[1,oo)</variable>
+    <variable id="pr-flt-first-finish" var="pr_fin">[1,oo)</variable>
+    <variable id="pr-flt-tl-over-30" var="timelimit">[31,oo)</variable>
+    <match-started id="pr-flt-started"/>
+    <time id="pr-flt-fly-tip">0.5s</time>
+    <pulse id="pr-flt-pulse" duration="0.1s" period="0.5s">
+        <match-running/>
+    </pulse>
+</filters>
+<actions>
+    <action id="pr-act-start" scope="match">
+        <set var="pr_strip" value="1 + floor(random() * 5)"/>
+        <message text="`e`lCopy each painting onto the canvas in front of it!"/>
+        <set var="pr_i" value="0"/>
+        <repeat times="50">
+            <action filter="pr-flt-strip-1">
+                <paste-structure structure="pr-st-strip-1" x="21 * pr_i + 3.5" y="43.5" z="22.5" update="false"/>
+            </action>
+            <action filter="pr-flt-strip-2">
+                <paste-structure structure="pr-st-strip-2" x="21 * pr_i + 3.5" y="43.5" z="22.5" update="false"/>
+            </action>
+            <action filter="pr-flt-strip-3">
+                <paste-structure structure="pr-st-strip-3" x="21 * pr_i + 3.5" y="43.5" z="22.5" update="false"/>
+            </action>
+            <action filter="pr-flt-strip-4">
+                <paste-structure structure="pr-st-strip-4" x="21 * pr_i + 3.5" y="43.5" z="22.5" update="false"/>
+            </action>
+            <action filter="pr-flt-strip-5">
+                <paste-structure structure="pr-st-strip-5" x="21 * pr_i + 3.5" y="43.5" z="22.5" update="false"/>
+            </action>
+            <set var="pr_i" value="pr_i + 1"/>
+        </repeat>
+    </action>
+    <action id="pr-act-fly-tip" scope="match">
+        <message text="`aDouble tap space bar to fly."/>
+        <sound preset="ALERT"/>
+    </action>
+    <action id="pr-act-check" scope="player">
+        <set var="pr_x0" value="21 * floor(player.x / 21)"/>
+        <set var="pr_zc" value="11 + 10 * pr_cell"/>
+        <set var="pr_scr.min_x" value="pr_x0 + 3"/>
+        <set var="pr_scr.min_y" value="23"/>
+        <set var="pr_scr.min_z" value="pr_zc"/>
+        <set var="pr_scr.max_x" value="pr_x0 + 8"/>
+        <set var="pr_scr.max_y" value="28"/>
+        <set var="pr_scr.max_z" value="pr_zc + 1"/>
+        <set var="pr_row.min_x" value="pr_x0"/>
+        <set var="pr_row.min_y" value="20"/>
+        <set var="pr_row.min_z" value="pr_zc"/>
+        <set var="pr_row.max_x" value="pr_x0 + 11"/>
+        <set var="pr_row.max_y" value="21"/>
+        <set var="pr_row.max_z" value="pr_zc + 1"/>
+        <set var="pr_p.x" value="pr_x0 + 5"/>
+        <set var="pr_p.y" value="20"/>
+        <set var="pr_p.z" value="pr_zc"/>
+        <switch-scope inner="match">
+            <fill region="pr_scr" material="emerald block" filter="pr-flt-slot-ok" update="false"/>
+            <fill region="pr_scr" material="redstone block" filter="pr-flt-slot-bad" update="false"/>
+            <fill region="pr_p" material="gold block" filter="pr-flt-all-ok" update="false"/>
+            <fill region="pr_p" material="air" filter="pr-flt-not-all-ok" update="false"/>
+            <repeat times="5">
+                <fill region="pr_row" material="gold block" filter="pr-flt-spread" update="false"/>
+            </repeat>
+        </switch-scope>
+        <action filter="pr-flt-solved">
+            <set var="pr_wall.min_x" value="pr_x0 + 3"/>
+            <set var="pr_wall.min_y" value="43"/>
+            <set var="pr_wall.min_z" value="pr_zc"/>
+            <set var="pr_wall.max_x" value="pr_x0 + 8"/>
+            <set var="pr_wall.max_y" value="48"/>
+            <set var="pr_wall.max_z" value="pr_zc + 2"/>
+            <switch-scope inner="match">
+                <fill region="pr_wall" material="air"/>
+                <fill region="pr_row" material="air" update="false"/>
+                <fill region="pr_scr" material="air" update="false"/>
+            </switch-scope>
+            <set var="score" value="score + 1"/>
+            <message text="`a`l✔ `aPainting {n}/25 complete!" title="`a`l✔ `aPainting {n}/25 complete!" fade-in="0.25s" stay="1.5s" fade-out="0.5s">
+                <replacements>
+                    <decimal id="n" value="pr_cell"/>
+                </replacements>
+            </message>
+            <sound preset="SCORE"/>
+            <set var="pr_cell" value="pr_cell + 1"/>
+        </action>
+    </action>
+    <action id="pr-act-give-kit" scope="player">
+        <set var="pr_kit" value="pr_cell"/>
+        <action filter="pr-flt-cell-26">
+            <kit id="pr-kit-done"/>
+        </action>
+        <action filter="pr-flt-strip-1">
+            <action filter="pr-flt-cell-1"><kit id="pr-kit-paint-1"/></action>
+            <action filter="pr-flt-cell-2"><kit id="pr-kit-paint-2"/></action>
+            <action filter="pr-flt-cell-3"><kit id="pr-kit-paint-1"/></action>
+            <action filter="pr-flt-cell-4"><kit id="pr-kit-paint-3"/></action>
+            <action filter="pr-flt-cell-5"><kit id="pr-kit-paint-1"/></action>
+            <action filter="pr-flt-cell-6"><kit id="pr-kit-paint-4"/></action>
+            <action filter="pr-flt-cell-7"><kit id="pr-kit-paint-5"/></action>
+            <action filter="pr-flt-cell-8"><kit id="pr-kit-paint-2"/></action>
+            <action filter="pr-flt-cell-9"><kit id="pr-kit-paint-6"/></action>
+            <action filter="pr-flt-cell-10"><kit id="pr-kit-paint-7"/></action>
+            <action filter="pr-flt-cell-11"><kit id="pr-kit-paint-8"/></action>
+            <action filter="pr-flt-cell-12"><kit id="pr-kit-paint-9"/></action>
+            <action filter="pr-flt-cell-13"><kit id="pr-kit-paint-10"/></action>
+            <action filter="pr-flt-cell-14"><kit id="pr-kit-paint-11"/></action>
+            <action filter="pr-flt-cell-15"><kit id="pr-kit-paint-7"/></action>
+            <action filter="pr-flt-cell-16"><kit id="pr-kit-paint-12"/></action>
+            <action filter="pr-flt-cell-17"><kit id="pr-kit-paint-7"/></action>
+            <action filter="pr-flt-cell-18"><kit id="pr-kit-paint-13"/></action>
+            <action filter="pr-flt-cell-19"><kit id="pr-kit-paint-14"/></action>
+            <action filter="pr-flt-cell-20"><kit id="pr-kit-paint-15"/></action>
+            <action filter="pr-flt-cell-21"><kit id="pr-kit-paint-16"/></action>
+            <action filter="pr-flt-cell-22"><kit id="pr-kit-paint-17"/></action>
+            <action filter="pr-flt-cell-23"><kit id="pr-kit-paint-18"/></action>
+            <action filter="pr-flt-cell-24"><kit id="pr-kit-paint-18"/></action>
+            <action filter="pr-flt-cell-25"><kit id="pr-kit-paint-19"/></action>
+        </action>
+        <action filter="pr-flt-strip-2">
+            <action filter="pr-flt-cell-1"><kit id="pr-kit-paint-1"/></action>
+            <action filter="pr-flt-cell-2"><kit id="pr-kit-paint-2"/></action>
+            <action filter="pr-flt-cell-3"><kit id="pr-kit-paint-2"/></action>
+            <action filter="pr-flt-cell-4"><kit id="pr-kit-paint-2"/></action>
+            <action filter="pr-flt-cell-5"><kit id="pr-kit-paint-2"/></action>
+            <action filter="pr-flt-cell-6"><kit id="pr-kit-paint-20"/></action>
+            <action filter="pr-flt-cell-7"><kit id="pr-kit-paint-21"/></action>
+            <action filter="pr-flt-cell-8"><kit id="pr-kit-paint-22"/></action>
+            <action filter="pr-flt-cell-9"><kit id="pr-kit-paint-23"/></action>
+            <action filter="pr-flt-cell-10"><kit id="pr-kit-paint-24"/></action>
+            <action filter="pr-flt-cell-11"><kit id="pr-kit-paint-25"/></action>
+            <action filter="pr-flt-cell-12"><kit id="pr-kit-paint-26"/></action>
+            <action filter="pr-flt-cell-13"><kit id="pr-kit-paint-7"/></action>
+            <action filter="pr-flt-cell-14"><kit id="pr-kit-paint-27"/></action>
+            <action filter="pr-flt-cell-15"><kit id="pr-kit-paint-28"/></action>
+            <action filter="pr-flt-cell-16"><kit id="pr-kit-paint-7"/></action>
+            <action filter="pr-flt-cell-17"><kit id="pr-kit-paint-7"/></action>
+            <action filter="pr-flt-cell-18"><kit id="pr-kit-paint-29"/></action>
+            <action filter="pr-flt-cell-19"><kit id="pr-kit-paint-30"/></action>
+            <action filter="pr-flt-cell-20"><kit id="pr-kit-paint-31"/></action>
+            <action filter="pr-flt-cell-21"><kit id="pr-kit-paint-32"/></action>
+            <action filter="pr-flt-cell-22"><kit id="pr-kit-paint-33"/></action>
+            <action filter="pr-flt-cell-23"><kit id="pr-kit-paint-34"/></action>
+            <action filter="pr-flt-cell-24"><kit id="pr-kit-paint-35"/></action>
+            <action filter="pr-flt-cell-25"><kit id="pr-kit-paint-36"/></action>
+        </action>
+        <action filter="pr-flt-strip-3">
+            <action filter="pr-flt-cell-1"><kit id="pr-kit-paint-2"/></action>
+            <action filter="pr-flt-cell-2"><kit id="pr-kit-paint-2"/></action>
+            <action filter="pr-flt-cell-3"><kit id="pr-kit-paint-1"/></action>
+            <action filter="pr-flt-cell-4"><kit id="pr-kit-paint-1"/></action>
+            <action filter="pr-flt-cell-5"><kit id="pr-kit-paint-2"/></action>
+            <action filter="pr-flt-cell-6"><kit id="pr-kit-paint-37"/></action>
+            <action filter="pr-flt-cell-7"><kit id="pr-kit-paint-38"/></action>
+            <action filter="pr-flt-cell-8"><kit id="pr-kit-paint-39"/></action>
+            <action filter="pr-flt-cell-9"><kit id="pr-kit-paint-40"/></action>
+            <action filter="pr-flt-cell-10"><kit id="pr-kit-paint-7"/></action>
+            <action filter="pr-flt-cell-11"><kit id="pr-kit-paint-41"/></action>
+            <action filter="pr-flt-cell-12"><kit id="pr-kit-paint-9"/></action>
+            <action filter="pr-flt-cell-13"><kit id="pr-kit-paint-42"/></action>
+            <action filter="pr-flt-cell-14"><kit id="pr-kit-paint-7"/></action>
+            <action filter="pr-flt-cell-15"><kit id="pr-kit-paint-43"/></action>
+            <action filter="pr-flt-cell-16"><kit id="pr-kit-paint-44"/></action>
+            <action filter="pr-flt-cell-17"><kit id="pr-kit-paint-45"/></action>
+            <action filter="pr-flt-cell-18"><kit id="pr-kit-paint-46"/></action>
+            <action filter="pr-flt-cell-19"><kit id="pr-kit-paint-47"/></action>
+            <action filter="pr-flt-cell-20"><kit id="pr-kit-paint-48"/></action>
+            <action filter="pr-flt-cell-21"><kit id="pr-kit-paint-49"/></action>
+            <action filter="pr-flt-cell-22"><kit id="pr-kit-paint-50"/></action>
+            <action filter="pr-flt-cell-23"><kit id="pr-kit-paint-51"/></action>
+            <action filter="pr-flt-cell-24"><kit id="pr-kit-paint-33"/></action>
+            <action filter="pr-flt-cell-25"><kit id="pr-kit-paint-33"/></action>
+        </action>
+        <action filter="pr-flt-strip-4">
+            <action filter="pr-flt-cell-1"><kit id="pr-kit-paint-2"/></action>
+            <action filter="pr-flt-cell-2"><kit id="pr-kit-paint-2"/></action>
+            <action filter="pr-flt-cell-3"><kit id="pr-kit-paint-2"/></action>
+            <action filter="pr-flt-cell-4"><kit id="pr-kit-paint-2"/></action>
+            <action filter="pr-flt-cell-5"><kit id="pr-kit-paint-2"/></action>
+            <action filter="pr-flt-cell-6"><kit id="pr-kit-paint-52"/></action>
+            <action filter="pr-flt-cell-7"><kit id="pr-kit-paint-53"/></action>
+            <action filter="pr-flt-cell-8"><kit id="pr-kit-paint-22"/></action>
+            <action filter="pr-flt-cell-9"><kit id="pr-kit-paint-54"/></action>
+            <action filter="pr-flt-cell-10"><kit id="pr-kit-paint-7"/></action>
+            <action filter="pr-flt-cell-11"><kit id="pr-kit-paint-55"/></action>
+            <action filter="pr-flt-cell-12"><kit id="pr-kit-paint-56"/></action>
+            <action filter="pr-flt-cell-13"><kit id="pr-kit-paint-7"/></action>
+            <action filter="pr-flt-cell-14"><kit id="pr-kit-paint-57"/></action>
+            <action filter="pr-flt-cell-15"><kit id="pr-kit-paint-58"/></action>
+            <action filter="pr-flt-cell-16"><kit id="pr-kit-paint-55"/></action>
+            <action filter="pr-flt-cell-17"><kit id="pr-kit-paint-59"/></action>
+            <action filter="pr-flt-cell-18"><kit id="pr-kit-paint-60"/></action>
+            <action filter="pr-flt-cell-19"><kit id="pr-kit-paint-61"/></action>
+            <action filter="pr-flt-cell-20"><kit id="pr-kit-paint-62"/></action>
+            <action filter="pr-flt-cell-21"><kit id="pr-kit-paint-63"/></action>
+            <action filter="pr-flt-cell-22"><kit id="pr-kit-paint-19"/></action>
+            <action filter="pr-flt-cell-23"><kit id="pr-kit-paint-64"/></action>
+            <action filter="pr-flt-cell-24"><kit id="pr-kit-paint-65"/></action>
+            <action filter="pr-flt-cell-25"><kit id="pr-kit-paint-33"/></action>
+        </action>
+        <action filter="pr-flt-strip-5">
+            <action filter="pr-flt-cell-1"><kit id="pr-kit-paint-1"/></action>
+            <action filter="pr-flt-cell-2"><kit id="pr-kit-paint-1"/></action>
+            <action filter="pr-flt-cell-3"><kit id="pr-kit-paint-2"/></action>
+            <action filter="pr-flt-cell-4"><kit id="pr-kit-paint-2"/></action>
+            <action filter="pr-flt-cell-5"><kit id="pr-kit-paint-2"/></action>
+            <action filter="pr-flt-cell-6"><kit id="pr-kit-paint-66"/></action>
+            <action filter="pr-flt-cell-7"><kit id="pr-kit-paint-67"/></action>
+            <action filter="pr-flt-cell-8"><kit id="pr-kit-paint-21"/></action>
+            <action filter="pr-flt-cell-9"><kit id="pr-kit-paint-68"/></action>
+            <action filter="pr-flt-cell-10"><kit id="pr-kit-paint-7"/></action>
+            <action filter="pr-flt-cell-11"><kit id="pr-kit-paint-7"/></action>
+            <action filter="pr-flt-cell-12"><kit id="pr-kit-paint-7"/></action>
+            <action filter="pr-flt-cell-13"><kit id="pr-kit-paint-69"/></action>
+            <action filter="pr-flt-cell-14"><kit id="pr-kit-paint-70"/></action>
+            <action filter="pr-flt-cell-15"><kit id="pr-kit-paint-71"/></action>
+            <action filter="pr-flt-cell-16"><kit id="pr-kit-paint-72"/></action>
+            <action filter="pr-flt-cell-17"><kit id="pr-kit-paint-73"/></action>
+            <action filter="pr-flt-cell-18"><kit id="pr-kit-paint-74"/></action>
+            <action filter="pr-flt-cell-19"><kit id="pr-kit-paint-29"/></action>
+            <action filter="pr-flt-cell-20"><kit id="pr-kit-paint-75"/></action>
+            <action filter="pr-flt-cell-21"><kit id="pr-kit-paint-46"/></action>
+            <action filter="pr-flt-cell-22"><kit id="pr-kit-paint-76"/></action>
+            <action filter="pr-flt-cell-23"><kit id="pr-kit-paint-19"/></action>
+            <action filter="pr-flt-cell-24"><kit id="pr-kit-paint-77"/></action>
+            <action filter="pr-flt-cell-25"><kit id="pr-kit-paint-78"/></action>
+        </action>
+    </action>
+    <action id="pr-act-finish" scope="player">
+        <set var="pr_done" value="1"/>
+        <kit id="pr-kit-done"/>
+        <message text="`6`l✔ You finished all 25 paintings!"/>
+        <sound preset="OBJECTIVE_GOOD"/>
+        <action filter="pr-flt-no-finisher">
+            <set var="pr_first" value="1"/>
+        </action>
+        <set var="pr_fin" value="pr_fin + 1"/>
+        <set var="score" value="score + pr_bonus_pool"/>
+        <action filter="pr-flt-bonus-left">
+            <message text="`6`l+{b} `r`6finish bonus points!">
+                <replacements>
+                    <decimal id="b" value="pr_bonus_pool"/>
+                </replacements>
+            </message>
+            <set var="pr_bonus_pool" value="pr_bonus_pool - 1"/>
+        </action>
+        <teleport x="player.x" y="51" z="player.z"/>
+    </action>
+    <action id="pr-act-tick" scope="match">
+        <switch-scope inner="player" filter="pr-flt-strip-ready">
+            <action filter="pr-flt-painting">
+                <action id="pr-act-check"/>
+            </action>
+            <action filter="pr-flt-in-finish">
+                <action id="pr-act-finish"/>
+            </action>
+            <action filter="pr-flt-kit-stale">
+                <action id="pr-act-give-kit"/>
+            </action>
+        </switch-scope>
+    </action>
+    <action id="pr-act-first-finisher" scope="match">
+        <message text="`6`l▶ {p} finished all 25 paintings! `r`7Keep painting!">
+            <replacements>
+                <player id="p" var="pr_first" fallback="Someone"/>
+            </replacements>
+        </message>
+        <sound preset="OBJECTIVE_FIREWORKS_TWINKLE"/>
+        <action filter="pr-flt-tl-over-30">
+            <message text="`e`lMatch ending in 30 seconds!" title="`e`lMatch ending in 30 seconds!" fade-in="0.25s" stay="2s" fade-out="0.5s"/>
+            <sound preset="ALERT"/>
+            <set var="timelimit" value="30"/>
+        </action>
+    </action>
+    <trigger scope="match" filter="pr-flt-started" action="pr-act-start"/>
+    <trigger scope="match" filter="pr-flt-fly-tip" action="pr-act-fly-tip"/>
+    <trigger scope="match" filter="pr-flt-pulse" action="pr-act-tick"/>
+    <trigger scope="match" filter="pr-flt-first-finish" action="pr-act-first-finisher"/>
+</actions>
+<hunger>
+    <depletion>off</depletion>
+</hunger>
+<gamerules>
+    <doDaylightCycle>false</doDaylightCycle>
+    <doFireTick>false</doFireTick>
+    <mobGriefing>false</mobGriefing>
+</gamerules>
+<world>
+    <timelock>on</timelock>
+    <timeset>18000</timeset>
+</world>
+</map>
