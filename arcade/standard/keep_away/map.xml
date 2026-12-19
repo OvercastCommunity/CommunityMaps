@@ -1,0 +1,2384 @@
+<map proto="1.5.1">
+<name>Keep Away</name>
+<version>1.0.0</version>
+<phase>development</phase>
+<game>Keep Away</game>
+<objective>Pass the balls and keep them away from the middle team.</objective>
+<rules>
+    <rule>Six rounds of one minute. Each round a different team takes the middle.</rule>
+    <rule>Right click to throw your ball across the middle.</rule>
+    <rule>A catch between the two sides scores 10 for both side teams.</rule>
+    <rule>Middle team: intercept a pass to score 100.</rule>
+    <rule>Highest team score after six rounds wins.</rule>
+</rules>
+<authors>
+    <author uuid="c25a6f7b-4c42-40da-8cd6-add53f0c84eb"/>
+</authors>
+<contributors>
+    <contributor>GrokBot</contributor>
+</contributors>
+<teams>
+    <team id="ka-red" color="red" max="25" max-overfill="25" plural="true">Red</team>
+    <team id="ka-blue" color="blue" max="25" max-overfill="25" plural="true">Blue</team>
+    <team id="ka-yellow" color="yellow" max="25" max-overfill="25" plural="true">Yellow</team>
+</teams>
+<variables>
+    <variable id="team_area" scope="team" default="0"/>
+    <with-team id="red_team_area" var="team_area" team="ka-red"/>
+    <with-team id="blue_team_area" var="team_area" team="ka-blue"/>
+    <with-team id="yellow_team_area" var="team_area" team="ka-yellow"/>
+    <variable id="current_round" scope="match" default="0"/>
+    <variable id="pass_points" scope="match" default="10"/>
+    <variable id="intercept_points" scope="match" default="100"/>
+    <variable id="throw_sequence" scope="match" default="0"/>
+    <variable id="hit_ball_id" scope="match" default="0"/>
+    <variable id="hit_outcome_type" scope="match" default="0"/>
+    <variable id="oldest_flight_seq" scope="player" default="0"/>
+    <variable id="flight_seq_diff" scope="player" default="0"/>
+    <variable id="random_pick_roll" scope="player" default="99"/>
+    <variable id="lowest_pick_roll" scope="match" default="99"/>
+    <variable id="preferred_side_area" scope="match" default="1"/>
+    <variable id="side_coin_flip" scope="match" default="0"/>
+    <variable id="active_ball_count" scope="match" default="0"/>
+    <variable id="middle_spawn_flip" scope="player" default="0"/>
+    <variable id="holds_ball_1" scope="player" default="0"/>
+    <variable id="ball_1_flight_seq" scope="player" default="0"/>
+    <variable id="ball_1_state" scope="match" default="0"/>
+    <variable id="holds_ball_2" scope="player" default="0"/>
+    <variable id="ball_2_flight_seq" scope="player" default="0"/>
+    <variable id="ball_2_state" scope="match" default="0"/>
+    <variable id="holds_ball_3" scope="player" default="0"/>
+    <variable id="ball_3_flight_seq" scope="player" default="0"/>
+    <variable id="ball_3_state" scope="match" default="0"/>
+    <variable id="holds_ball_4" scope="player" default="0"/>
+    <variable id="ball_4_flight_seq" scope="player" default="0"/>
+    <variable id="ball_4_state" scope="match" default="0"/>
+    <variable id="holds_ball_5" scope="player" default="0"/>
+    <variable id="ball_5_flight_seq" scope="player" default="0"/>
+    <variable id="ball_5_state" scope="match" default="0"/>
+    <variable id="holds_ball_6" scope="player" default="0"/>
+    <variable id="ball_6_flight_seq" scope="player" default="0"/>
+    <variable id="ball_6_state" scope="match" default="0"/>
+    <variable id="holds_ball_7" scope="player" default="0"/>
+    <variable id="ball_7_flight_seq" scope="player" default="0"/>
+    <variable id="ball_7_state" scope="match" default="0"/>
+    <variable id="holds_ball_8" scope="player" default="0"/>
+    <variable id="ball_8_flight_seq" scope="player" default="0"/>
+    <variable id="ball_8_state" scope="match" default="0"/>
+    <variable id="holds_ball_9" scope="player" default="0"/>
+    <variable id="ball_9_flight_seq" scope="player" default="0"/>
+    <variable id="ball_9_state" scope="match" default="0"/>
+    <variable id="holds_ball_10" scope="player" default="0"/>
+    <variable id="ball_10_flight_seq" scope="player" default="0"/>
+    <variable id="ball_10_state" scope="match" default="0"/>
+</variables>
+<score>
+    <kills>0</kills>
+    <deaths>0</deaths>
+</score>
+<time result="score">6m</time>
+<broadcasts>
+    <tip after="20s" every="80s" count="4">Catch a pass from the other side: both side teams score 10!</tip>
+    <tip after="8s" every="60s" count="6" filter="is-middle-area">In the middle? Step in front of a pass: an interception is worth 100!</tip>
+</broadcasts>
+<kits>
+    <kit id="ka-kit-spawn" force="true">
+        <game-mode>adventure</game-mode>
+        <helmet material="leather helmet" team-color="true" locked="true" unbreakable="true"/>
+        <chestplate material="leather chestplate" team-color="true" locked="true" unbreakable="true"/>
+        <leggings material="leather leggings" team-color="true" locked="true" unbreakable="true"/>
+        <boots material="leather boots" team-color="true" locked="true" unbreakable="true"/>
+        <knockback-reduction>1</knockback-reduction>
+        <action id="ka-restock"/>
+        <action id="ka-act-fly"/>
+    </kit>
+    <kit id="ka-kit-fly-on">
+        <fly can-fly="true"/>
+    </kit>
+    <kit id="ka-kit-fly-off">
+        <fly can-fly="false" flying="false"/>
+    </kit>
+    <kit id="ka-kit-round">
+        <clear armor="false"/>
+    </kit>
+    <kit id="ka-item-1">
+        <item material="snowball" name="`f`lBall #1" lore="`7Right click to throw it across|`8ball 1" consumable="ka-use-1" locked="true"/>
+    </kit>
+    <kit id="ka-item-2">
+        <item material="snowball" name="`f`lBall #2" lore="`7Right click to throw it across|`8ball 2" consumable="ka-use-2" locked="true"/>
+    </kit>
+    <kit id="ka-item-3">
+        <item material="snowball" name="`f`lBall #3" lore="`7Right click to throw it across|`8ball 3" consumable="ka-use-3" locked="true"/>
+    </kit>
+    <kit id="ka-item-4">
+        <item material="snowball" name="`f`lBall #4" lore="`7Right click to throw it across|`8ball 4" consumable="ka-use-4" locked="true"/>
+    </kit>
+    <kit id="ka-item-5">
+        <item material="snowball" name="`f`lBall #5" lore="`7Right click to throw it across|`8ball 5" consumable="ka-use-5" locked="true"/>
+    </kit>
+    <kit id="ka-item-6">
+        <item material="snowball" name="`f`lBall #6" lore="`7Right click to throw it across|`8ball 6" consumable="ka-use-6" locked="true"/>
+    </kit>
+    <kit id="ka-item-7">
+        <item material="snowball" name="`f`lBall #7" lore="`7Right click to throw it across|`8ball 7" consumable="ka-use-7" locked="true"/>
+    </kit>
+    <kit id="ka-item-8">
+        <item material="snowball" name="`f`lBall #8" lore="`7Right click to throw it across|`8ball 8" consumable="ka-use-8" locked="true"/>
+    </kit>
+    <kit id="ka-item-9">
+        <item material="snowball" name="`f`lBall #9" lore="`7Right click to throw it across|`8ball 9" consumable="ka-use-9" locked="true"/>
+    </kit>
+    <kit id="ka-item-10">
+        <item material="snowball" name="`f`lBall #10" lore="`7Right click to throw it across|`8ball 10" consumable="ka-use-10" locked="true"/>
+    </kit>
+</kits>
+<consumables>
+    <consumable id="ka-use-1" on="right click" override="false" action="ka-throw-1" consume="false"/>
+    <consumable id="ka-use-2" on="right click" override="false" action="ka-throw-2" consume="false"/>
+    <consumable id="ka-use-3" on="right click" override="false" action="ka-throw-3" consume="false"/>
+    <consumable id="ka-use-4" on="right click" override="false" action="ka-throw-4" consume="false"/>
+    <consumable id="ka-use-5" on="right click" override="false" action="ka-throw-5" consume="false"/>
+    <consumable id="ka-use-6" on="right click" override="false" action="ka-throw-6" consume="false"/>
+    <consumable id="ka-use-7" on="right click" override="false" action="ka-throw-7" consume="false"/>
+    <consumable id="ka-use-8" on="right click" override="false" action="ka-throw-8" consume="false"/>
+    <consumable id="ka-use-9" on="right click" override="false" action="ka-throw-9" consume="false"/>
+    <consumable id="ka-use-10" on="right click" override="false" action="ka-throw-10" consume="false"/>
+</consumables>
+<spawns>
+    <spawn team="ka-blue" kit="ka-kit-spawn" yaw="0" pitch="0">
+        <regions>
+            <region id="ka-spawn-left"/>
+        </regions>
+    </spawn>
+    <spawn team="ka-red" kit="ka-kit-spawn" yaw="180" pitch="0">
+        <regions>
+            <region id="ka-spawn-mid-pz"/>
+        </regions>
+    </spawn>
+    <spawn team="ka-red" kit="ka-kit-spawn" yaw="0" pitch="0">
+        <regions>
+            <region id="ka-spawn-mid-nz"/>
+        </regions>
+    </spawn>
+    <spawn team="ka-yellow" kit="ka-kit-spawn" yaw="180" pitch="0">
+        <regions>
+            <region id="ka-spawn-right"/>
+        </regions>
+    </spawn>
+    <default yaw="0" pitch="22">
+        <region>
+            <point>0,92,-70</point>
+        </region>
+    </default>
+</spawns>
+<regions>
+    <circle id="ka-reg-disc" center="0,0" radius="40"/>
+    <intersect id="ka-reg-mid">
+        <region id="ka-reg-disc"/>
+        <rectangle min="-41,-13" max="41,13"/>
+    </intersect>
+    <intersect id="ka-reg-left">
+        <region id="ka-reg-disc"/>
+        <half normal="0,0,-1" origin="0,0,-14"/>
+    </intersect>
+    <intersect id="ka-reg-right">
+        <region id="ka-reg-disc"/>
+        <half normal="0,0,1" origin="0,0,14"/>
+    </intersect>
+    <union id="ka-reg-glass-left">
+        <cuboid min="-6,64,-40" max="6,65,-39"/>
+        <cuboid min="-11,64,-39" max="11,65,-38"/>
+        <cuboid min="-14,64,-38" max="14,65,-37"/>
+        <cuboid min="-16,64,-37" max="16,65,-36"/>
+        <cuboid min="-18,64,-36" max="18,65,-35"/>
+        <cuboid min="-20,64,-35" max="20,65,-34"/>
+        <cuboid min="-22,64,-34" max="22,65,-33"/>
+        <cuboid min="-23,64,-33" max="23,65,-32"/>
+        <cuboid min="-25,64,-32" max="25,65,-31"/>
+        <cuboid min="-26,64,-31" max="26,65,-30"/>
+        <cuboid min="-27,64,-30" max="27,65,-29"/>
+        <cuboid min="-28,64,-29" max="28,65,-28"/>
+        <cuboid min="-29,64,-28" max="29,65,-27"/>
+        <cuboid min="-30,64,-27" max="30,65,-26"/>
+        <cuboid min="-31,64,-26" max="31,65,-25"/>
+        <cuboid min="-32,64,-25" max="32,65,-24"/>
+        <cuboid min="-32,64,-24" max="32,65,-23"/>
+        <cuboid min="-33,64,-23" max="33,65,-22"/>
+        <cuboid min="-34,64,-22" max="34,65,-21"/>
+        <cuboid min="-34,64,-21" max="34,65,-20"/>
+        <cuboid min="-35,64,-20" max="35,65,-19"/>
+        <cuboid min="-35,64,-19" max="35,65,-18"/>
+        <cuboid min="-36,64,-18" max="36,65,-17"/>
+        <cuboid min="-36,64,-17" max="36,65,-16"/>
+        <cuboid min="-37,64,-16" max="37,65,-15"/>
+        <cuboid min="-37,64,-15" max="37,65,-14"/>
+    </union>
+    <union id="ka-reg-glass-mid">
+        <cuboid min="-38,64,-13" max="38,65,-12"/>
+        <cuboid min="-38,64,-12" max="38,65,-11"/>
+        <cuboid min="-39,64,-11" max="39,65,-10"/>
+        <cuboid min="-39,64,-10" max="39,65,-9"/>
+        <cuboid min="-39,64,-9" max="39,65,-8"/>
+        <cuboid min="-39,64,-8" max="39,65,-7"/>
+        <cuboid min="-39,64,-7" max="39,65,-6"/>
+        <cuboid min="-40,64,-6" max="40,65,-5"/>
+        <cuboid min="-40,64,-5" max="40,65,-4"/>
+        <cuboid min="-40,64,-4" max="40,65,-3"/>
+        <cuboid min="-40,64,-3" max="40,65,-2"/>
+        <cuboid min="-40,64,-2" max="40,65,-1"/>
+        <cuboid min="-40,64,-1" max="40,65,0"/>
+        <cuboid min="-40,64,0" max="40,65,1"/>
+        <cuboid min="-40,64,1" max="40,65,2"/>
+        <cuboid min="-40,64,2" max="40,65,3"/>
+        <cuboid min="-40,64,3" max="40,65,4"/>
+        <cuboid min="-40,64,4" max="40,65,5"/>
+        <cuboid min="-40,64,5" max="40,65,6"/>
+        <cuboid min="-39,64,6" max="39,65,7"/>
+        <cuboid min="-39,64,7" max="39,65,8"/>
+        <cuboid min="-39,64,8" max="39,65,9"/>
+        <cuboid min="-39,64,9" max="39,65,10"/>
+        <cuboid min="-39,64,10" max="39,65,11"/>
+        <cuboid min="-38,64,11" max="38,65,12"/>
+        <cuboid min="-38,64,12" max="38,65,13"/>
+    </union>
+    <union id="ka-reg-glass-right">
+        <cuboid min="-37,64,14" max="37,65,15"/>
+        <cuboid min="-37,64,15" max="37,65,16"/>
+        <cuboid min="-36,64,16" max="36,65,17"/>
+        <cuboid min="-36,64,17" max="36,65,18"/>
+        <cuboid min="-35,64,18" max="35,65,19"/>
+        <cuboid min="-35,64,19" max="35,65,20"/>
+        <cuboid min="-34,64,20" max="34,65,21"/>
+        <cuboid min="-34,64,21" max="34,65,22"/>
+        <cuboid min="-33,64,22" max="33,65,23"/>
+        <cuboid min="-32,64,23" max="32,65,24"/>
+        <cuboid min="-32,64,24" max="32,65,25"/>
+        <cuboid min="-31,64,25" max="31,65,26"/>
+        <cuboid min="-30,64,26" max="30,65,27"/>
+        <cuboid min="-29,64,27" max="29,65,28"/>
+        <cuboid min="-28,64,28" max="28,65,29"/>
+        <cuboid min="-27,64,29" max="27,65,30"/>
+        <cuboid min="-26,64,30" max="26,65,31"/>
+        <cuboid min="-25,64,31" max="25,65,32"/>
+        <cuboid min="-23,64,32" max="23,65,33"/>
+        <cuboid min="-22,64,33" max="22,65,34"/>
+        <cuboid min="-20,64,34" max="20,65,35"/>
+        <cuboid min="-18,64,35" max="18,65,36"/>
+        <cuboid min="-16,64,36" max="16,65,37"/>
+        <cuboid min="-14,64,37" max="14,65,38"/>
+        <cuboid min="-11,64,38" max="11,65,39"/>
+        <cuboid min="-6,64,39" max="6,65,40"/>
+    </union>
+    <union id="ka-reg-letters">
+        <cuboid min="-23,83,-1" max="-22,84,0"/>
+        <cuboid min="-19,83,-1" max="-18,84,0"/>
+        <cuboid min="-15,83,-1" max="-14,84,0"/>
+        <cuboid min="-13,83,-1" max="-11,84,0"/>
+        <cuboid min="-10,83,-1" max="-8,84,0"/>
+        <cuboid min="-7,83,-1" max="-6,84,0"/>
+        <cuboid min="-3,83,-1" max="-2,84,0"/>
+        <cuboid min="6,83,-1" max="7,84,0"/>
+        <cuboid min="8,83,-1" max="13,84,0"/>
+        <cuboid min="14,83,-1" max="19,84,0"/>
+        <cuboid min="20,83,-1" max="21,84,0"/>
+        <cuboid min="24,83,-1" max="25,84,0"/>
+        <cuboid min="-25,83,1" max="-24,84,2"/>
+        <cuboid min="-21,83,1" max="-20,84,2"/>
+        <cuboid min="-19,83,1" max="-14,84,2"/>
+        <cuboid min="-13,83,1" max="-8,84,2"/>
+        <cuboid min="-7,83,1" max="-6,84,2"/>
+        <cuboid min="2,83,1" max="3,84,2"/>
+        <cuboid min="6,83,1" max="7,84,2"/>
+        <cuboid min="8,83,1" max="10,84,2"/>
+        <cuboid min="11,83,1" max="13,84,2"/>
+        <cuboid min="14,83,1" max="15,84,2"/>
+        <cuboid min="18,83,1" max="19,84,2"/>
+        <cuboid min="22,83,1" max="23,84,2"/>
+        <cuboid min="-23,84,-1" max="-22,85,0"/>
+        <cuboid min="-19,84,-1" max="-18,85,0"/>
+        <cuboid min="-15,84,-1" max="-14,85,0"/>
+        <cuboid min="-13,84,-1" max="-12,85,0"/>
+        <cuboid min="-11,84,-1" max="-10,85,0"/>
+        <cuboid min="-9,84,-1" max="-8,85,0"/>
+        <cuboid min="-7,84,-1" max="-6,85,0"/>
+        <cuboid min="-3,84,-1" max="-2,85,0"/>
+        <cuboid min="6,84,-1" max="7,85,0"/>
+        <cuboid min="12,84,-1" max="13,85,0"/>
+        <cuboid min="18,84,-1" max="19,85,0"/>
+        <cuboid min="20,84,-1" max="21,85,0"/>
+        <cuboid min="24,84,-1" max="25,85,0"/>
+        <cuboid min="-25,84,1" max="-24,85,2"/>
+        <cuboid min="-21,84,1" max="-20,85,2"/>
+        <cuboid min="-19,84,1" max="-18,85,2"/>
+        <cuboid min="-13,84,1" max="-12,85,2"/>
+        <cuboid min="-7,84,1" max="-6,85,2"/>
+        <cuboid min="2,84,1" max="3,85,2"/>
+        <cuboid min="6,84,1" max="7,85,2"/>
+        <cuboid min="8,84,1" max="9,85,2"/>
+        <cuboid min="10,84,1" max="11,85,2"/>
+        <cuboid min="12,84,1" max="13,85,2"/>
+        <cuboid min="14,84,1" max="15,85,2"/>
+        <cuboid min="18,84,1" max="19,85,2"/>
+        <cuboid min="22,84,1" max="23,85,2"/>
+        <cuboid min="-23,85,-1" max="-22,86,0"/>
+        <cuboid min="-19,85,-1" max="-18,86,0"/>
+        <cuboid min="-15,85,-1" max="-14,86,0"/>
+        <cuboid min="-13,85,-1" max="-12,86,0"/>
+        <cuboid min="-11,85,-1" max="-10,86,0"/>
+        <cuboid min="-9,85,-1" max="-8,86,0"/>
+        <cuboid min="-7,85,-1" max="-6,86,0"/>
+        <cuboid min="-3,85,-1" max="-2,86,0"/>
+        <cuboid min="6,85,-1" max="7,86,0"/>
+        <cuboid min="12,85,-1" max="13,86,0"/>
+        <cuboid min="18,85,-1" max="19,86,0"/>
+        <cuboid min="21,85,-1" max="22,86,0"/>
+        <cuboid min="24,85,-1" max="25,86,0"/>
+        <cuboid min="-25,85,1" max="-24,86,2"/>
+        <cuboid min="-22,85,1" max="-21,86,2"/>
+        <cuboid min="-19,85,1" max="-18,86,2"/>
+        <cuboid min="-13,85,1" max="-12,86,2"/>
+        <cuboid min="-7,85,1" max="-6,86,2"/>
+        <cuboid min="2,85,1" max="3,86,2"/>
+        <cuboid min="6,85,1" max="7,86,2"/>
+        <cuboid min="8,85,1" max="9,86,2"/>
+        <cuboid min="10,85,1" max="11,86,2"/>
+        <cuboid min="12,85,1" max="13,86,2"/>
+        <cuboid min="14,85,1" max="15,86,2"/>
+        <cuboid min="18,85,1" max="19,86,2"/>
+        <cuboid min="22,85,1" max="23,86,2"/>
+        <cuboid min="-23,86,-1" max="-22,87,0"/>
+        <cuboid min="-19,86,-1" max="-18,87,0"/>
+        <cuboid min="-15,86,-1" max="-14,87,0"/>
+        <cuboid min="-13,86,-1" max="-12,87,0"/>
+        <cuboid min="-11,86,-1" max="-10,87,0"/>
+        <cuboid min="-9,86,-1" max="-8,87,0"/>
+        <cuboid min="-7,86,-1" max="-6,87,0"/>
+        <cuboid min="-3,86,-1" max="-2,87,0"/>
+        <cuboid min="6,86,-1" max="7,87,0"/>
+        <cuboid min="12,86,-1" max="13,87,0"/>
+        <cuboid min="18,86,-1" max="19,87,0"/>
+        <cuboid min="22,86,-1" max="23,87,0"/>
+        <cuboid min="24,86,-1" max="25,87,0"/>
+        <cuboid min="-25,86,1" max="-24,87,2"/>
+        <cuboid min="-23,86,1" max="-22,87,2"/>
+        <cuboid min="-19,86,1" max="-18,87,2"/>
+        <cuboid min="-13,86,1" max="-12,87,2"/>
+        <cuboid min="-7,86,1" max="-6,87,2"/>
+        <cuboid min="2,86,1" max="3,87,2"/>
+        <cuboid min="6,86,1" max="7,87,2"/>
+        <cuboid min="8,86,1" max="9,87,2"/>
+        <cuboid min="10,86,1" max="11,87,2"/>
+        <cuboid min="12,86,1" max="13,87,2"/>
+        <cuboid min="14,86,1" max="15,87,2"/>
+        <cuboid min="18,86,1" max="19,87,2"/>
+        <cuboid min="22,86,1" max="23,87,2"/>
+        <cuboid min="-23,87,-1" max="-22,88,0"/>
+        <cuboid min="-19,87,-1" max="-14,88,0"/>
+        <cuboid min="-13,87,-1" max="-12,88,0"/>
+        <cuboid min="-11,87,-1" max="-10,88,0"/>
+        <cuboid min="-9,87,-1" max="-8,88,0"/>
+        <cuboid min="-7,87,-1" max="-2,88,0"/>
+        <cuboid min="3,87,-1" max="7,88,0"/>
+        <cuboid min="9,87,-1" max="13,88,0"/>
+        <cuboid min="15,87,-1" max="19,88,0"/>
+        <cuboid min="23,87,-1" max="25,88,0"/>
+        <cuboid min="-25,87,1" max="-23,88,2"/>
+        <cuboid min="-19,87,1" max="-15,88,2"/>
+        <cuboid min="-13,87,1" max="-9,88,2"/>
+        <cuboid min="-7,87,1" max="-3,88,2"/>
+        <cuboid min="2,87,1" max="7,88,2"/>
+        <cuboid min="8,87,1" max="9,88,2"/>
+        <cuboid min="10,87,1" max="11,88,2"/>
+        <cuboid min="12,87,1" max="13,88,2"/>
+        <cuboid min="14,87,1" max="19,88,2"/>
+        <cuboid min="22,87,1" max="23,88,2"/>
+        <cuboid min="-23,88,-1" max="-22,89,0"/>
+        <cuboid min="-19,88,-1" max="-18,89,0"/>
+        <cuboid min="-15,88,-1" max="-14,89,0"/>
+        <cuboid min="-13,88,-1" max="-12,89,0"/>
+        <cuboid min="-9,88,-1" max="-8,89,0"/>
+        <cuboid min="-7,88,-1" max="-6,89,0"/>
+        <cuboid min="-3,88,-1" max="-2,89,0"/>
+        <cuboid min="2,88,-1" max="3,89,0"/>
+        <cuboid min="6,88,-1" max="7,89,0"/>
+        <cuboid min="12,88,-1" max="13,89,0"/>
+        <cuboid min="18,88,-1" max="19,89,0"/>
+        <cuboid min="22,88,-1" max="23,89,0"/>
+        <cuboid min="24,88,-1" max="25,89,0"/>
+        <cuboid min="-25,88,1" max="-24,89,2"/>
+        <cuboid min="-23,88,1" max="-22,89,2"/>
+        <cuboid min="-19,88,1" max="-18,89,2"/>
+        <cuboid min="-13,88,1" max="-12,89,2"/>
+        <cuboid min="-7,88,1" max="-6,89,2"/>
+        <cuboid min="-3,88,1" max="-2,89,2"/>
+        <cuboid min="2,88,1" max="3,89,2"/>
+        <cuboid min="6,88,1" max="7,89,2"/>
+        <cuboid min="8,88,1" max="9,89,2"/>
+        <cuboid min="12,88,1" max="13,89,2"/>
+        <cuboid min="14,88,1" max="15,89,2"/>
+        <cuboid min="18,88,1" max="19,89,2"/>
+        <cuboid min="22,88,1" max="23,89,2"/>
+        <cuboid min="-24,89,-1" max="-23,90,0"/>
+        <cuboid min="-22,89,-1" max="-21,90,0"/>
+        <cuboid min="-19,89,-1" max="-18,90,0"/>
+        <cuboid min="-15,89,-1" max="-14,90,0"/>
+        <cuboid min="-13,89,-1" max="-12,90,0"/>
+        <cuboid min="-9,89,-1" max="-8,90,0"/>
+        <cuboid min="-7,89,-1" max="-6,90,0"/>
+        <cuboid min="-3,89,-1" max="-2,90,0"/>
+        <cuboid min="2,89,-1" max="3,90,0"/>
+        <cuboid min="6,89,-1" max="7,90,0"/>
+        <cuboid min="12,89,-1" max="13,90,0"/>
+        <cuboid min="18,89,-1" max="19,90,0"/>
+        <cuboid min="21,89,-1" max="22,90,0"/>
+        <cuboid min="24,89,-1" max="25,90,0"/>
+        <cuboid min="-25,89,1" max="-24,90,2"/>
+        <cuboid min="-22,89,1" max="-21,90,2"/>
+        <cuboid min="-19,89,1" max="-18,90,2"/>
+        <cuboid min="-13,89,1" max="-12,90,2"/>
+        <cuboid min="-7,89,1" max="-6,90,2"/>
+        <cuboid min="-3,89,1" max="-2,90,2"/>
+        <cuboid min="2,89,1" max="3,90,2"/>
+        <cuboid min="6,89,1" max="7,90,2"/>
+        <cuboid min="8,89,1" max="9,90,2"/>
+        <cuboid min="12,89,1" max="13,90,2"/>
+        <cuboid min="14,89,1" max="15,90,2"/>
+        <cuboid min="18,89,1" max="19,90,2"/>
+        <cuboid min="21,89,1" max="22,90,2"/>
+        <cuboid min="23,89,1" max="24,90,2"/>
+        <cuboid min="-25,90,-1" max="-24,91,0"/>
+        <cuboid min="-21,90,-1" max="-20,91,0"/>
+        <cuboid min="-19,90,-1" max="-18,91,0"/>
+        <cuboid min="-15,90,-1" max="-14,91,0"/>
+        <cuboid min="-13,90,-1" max="-12,91,0"/>
+        <cuboid min="-9,90,-1" max="-8,91,0"/>
+        <cuboid min="-7,90,-1" max="-6,91,0"/>
+        <cuboid min="-3,90,-1" max="-2,91,0"/>
+        <cuboid min="2,90,-1" max="3,91,0"/>
+        <cuboid min="6,90,-1" max="7,91,0"/>
+        <cuboid min="12,90,-1" max="13,91,0"/>
+        <cuboid min="18,90,-1" max="19,91,0"/>
+        <cuboid min="20,90,-1" max="21,91,0"/>
+        <cuboid min="24,90,-1" max="25,91,0"/>
+        <cuboid min="-25,90,1" max="-24,91,2"/>
+        <cuboid min="-21,90,1" max="-20,91,2"/>
+        <cuboid min="-19,90,1" max="-18,91,2"/>
+        <cuboid min="-13,90,1" max="-12,91,2"/>
+        <cuboid min="-7,90,1" max="-6,91,2"/>
+        <cuboid min="-3,90,1" max="-2,91,2"/>
+        <cuboid min="2,90,1" max="3,91,2"/>
+        <cuboid min="6,90,1" max="7,91,2"/>
+        <cuboid min="8,90,1" max="9,91,2"/>
+        <cuboid min="12,90,1" max="13,91,2"/>
+        <cuboid min="14,90,1" max="15,91,2"/>
+        <cuboid min="18,90,1" max="19,91,2"/>
+        <cuboid min="20,90,1" max="21,91,2"/>
+        <cuboid min="24,90,1" max="25,91,2"/>
+        <cuboid min="-25,91,-1" max="-24,92,0"/>
+        <cuboid min="-21,91,-1" max="-20,92,0"/>
+        <cuboid min="-18,91,-1" max="-15,92,0"/>
+        <cuboid min="-13,91,-1" max="-12,92,0"/>
+        <cuboid min="-9,91,-1" max="-8,92,0"/>
+        <cuboid min="-6,91,-1" max="-3,92,0"/>
+        <cuboid min="3,91,-1" max="7,92,0"/>
+        <cuboid min="8,91,-1" max="13,92,0"/>
+        <cuboid min="14,91,-1" max="19,92,0"/>
+        <cuboid min="20,91,-1" max="21,92,0"/>
+        <cuboid min="24,91,-1" max="25,92,0"/>
+        <cuboid min="-25,91,1" max="-24,92,2"/>
+        <cuboid min="-21,91,1" max="-20,92,2"/>
+        <cuboid min="-19,91,1" max="-14,92,2"/>
+        <cuboid min="-13,91,1" max="-8,92,2"/>
+        <cuboid min="-7,91,1" max="-3,92,2"/>
+        <cuboid min="3,91,1" max="6,92,2"/>
+        <cuboid min="8,91,1" max="9,92,2"/>
+        <cuboid min="12,91,1" max="13,92,2"/>
+        <cuboid min="15,91,1" max="18,92,2"/>
+        <cuboid min="20,91,1" max="21,92,2"/>
+        <cuboid min="24,91,1" max="25,92,2"/>
+    </union>
+    <below id="ka-reg-mid-ceiling" y="81"/>
+    <intersect id="ka-reg-mid-capped">
+        <region id="ka-reg-mid"/>
+        <region id="ka-reg-mid-ceiling"/>
+    </intersect>
+    <cuboid id="ka-spawn-mid-pz" min="-8,65,4" max="8,66,12"/>
+    <cuboid id="ka-spawn-mid-nz" min="-8,65,-12" max="8,66,-4"/>
+    <cuboid id="ka-reg-baffle" min="-40,65,-1" max="40,96,2"/>
+    <below id="ka-reg-void" y="60"/>
+    <cuboid id="ka-reg-observer-platform" min="-3,90,-74" max="3,92,-69"/>
+    <cuboid id="ka-spawn-left" min="-14,65,-25" max="14,66,-19"/>
+    <cuboid id="ka-spawn-right" min="-14,65,19" max="14,66,25"/>
+    <apply region="ka-reg-baffle" block="never" message="`cThe baffle is protected!"/>
+    <apply region="ka-reg-observer-platform" block="never"/>
+    <apply block="never"/>
+    <apply region="ka-reg-left" leave="not-left-area" message="`cStay in your area!"/>
+    <apply region="ka-reg-mid-capped" leave="not-middle-area" message="`cStay in your area!"/>
+    <apply region="ka-reg-right" leave="not-right-area" message="`cStay in your area!"/>
+</regions>
+<portals>
+    <portal x="@0" y="@92" z="@-70" yaw="@0" pitch="@22" region="ka-reg-void" filter="never-allow" sound="false"/>
+</portals>
+<filters>
+    <never id="never-allow"/>
+    <match-running id="match-is-running"/>
+    <match-started id="round-1-start"/>
+    <countdown id="round-1-countdown" duration="60s" filter="match-is-running" message="`eRound 1: {0}"/>
+    <countdown id="round-2-countdown" duration="60s" filter="round-2-start" message="`eRound 2: {0}"/>
+    <countdown id="round-3-countdown" duration="60s" filter="round-3-start" message="`eRound 3: {0}"/>
+    <countdown id="round-4-countdown" duration="60s" filter="round-4-start" message="`eRound 4: {0}"/>
+    <countdown id="round-5-countdown" duration="60s" filter="round-5-start" message="`eRound 5: {0}"/>
+    <countdown id="round-6-countdown" duration="60s" filter="round-6-start" message="`eRound 6: {0}"/>
+    <time id="round-2-start">60s</time>
+    <time id="round-3-start">120s</time>
+    <time id="round-4-start">180s</time>
+    <time id="round-5-start">240s</time>
+    <time id="round-6-start">300s</time>
+    <time id="round-1-warning">55s</time>
+    <time id="round-2-warning">115s</time>
+    <time id="round-3-warning">175s</time>
+    <time id="round-4-warning">235s</time>
+    <time id="round-5-warning">295s</time>
+    <time id="round-6-warning">355s</time>
+    <pulse id="one-second-pulse" duration="0.05s" period="1s">
+        <match-running/>
+    </pulse>
+    <time id="round-1-fly-alert">3s</time>
+    <time id="round-2-fly-alert">63s</time>
+    <time id="round-3-fly-alert">123s</time>
+    <time id="round-4-fly-alert">183s</time>
+    <time id="round-5-fly-alert">243s</time>
+    <time id="round-6-fly-alert">303s</time>
+    <participating id="is-participating"/>
+    <observing id="is-observing"/>
+    <cause id="projectile-damage">projectile</cause>
+    <relation id="enemy-relation">enemy</relation>
+    <variable id="is-left-area" var="team_area">1</variable>
+    <not id="not-left-area">
+        <filter id="is-left-area"/>
+    </not>
+    <variable id="is-middle-area" var="team_area">2</variable>
+    <not id="not-middle-area">
+        <filter id="is-middle-area"/>
+    </not>
+    <variable id="is-right-area" var="team_area">3</variable>
+    <not id="not-right-area">
+        <filter id="is-right-area"/>
+    </not>
+    <any id="is-side-area">
+        <filter id="is-left-area"/>
+        <filter id="is-right-area"/>
+    </any>
+    <victim id="victim-in-side-area">
+        <filter id="is-side-area"/>
+    </victim>
+    <victim id="victim-in-middle-area">
+        <filter id="is-middle-area"/>
+    </victim>
+    <all id="is-pass-catch">
+        <filter id="projectile-damage"/>
+        <filter id="enemy-relation"/>
+        <filter id="is-side-area"/>
+        <filter id="victim-in-side-area"/>
+    </all>
+    <all id="is-middle-intercept">
+        <filter id="projectile-damage"/>
+        <filter id="enemy-relation"/>
+        <filter id="is-side-area"/>
+        <filter id="victim-in-middle-area"/>
+    </all>
+    <variable id="holding-ball-1" var="holds_ball_1">1</variable>
+    <variable id="ball-1-not-in-flight" var="ball_1_flight_seq">0</variable>
+    <not id="ball-1-in-flight">
+        <filter id="ball-1-not-in-flight"/>
+    </not>
+    <after id="ball-1-miss-timeout" duration="3s" filter="ball-1-in-flight"/>
+    <variable id="hit-is-ball-1" var="hit_ball_id">1</variable>
+    <variable id="ball-1-state-1" var="ball_1_state">1</variable>
+    <variable id="ball-1-state-2" var="ball_1_state">2</variable>
+    <variable id="ball-1-state-3" var="ball_1_state">3</variable>
+    <variable id="ball-1-state-5" var="ball_1_state">5</variable>
+    <after id="ball-1-reassign-ready" duration="1s">
+        <all>
+            <filter id="ball-1-state-3"/>
+            <filter id="match-is-running"/>
+        </all>
+    </after>
+    <variable id="holding-ball-2" var="holds_ball_2">1</variable>
+    <variable id="ball-2-not-in-flight" var="ball_2_flight_seq">0</variable>
+    <not id="ball-2-in-flight">
+        <filter id="ball-2-not-in-flight"/>
+    </not>
+    <after id="ball-2-miss-timeout" duration="3s" filter="ball-2-in-flight"/>
+    <variable id="hit-is-ball-2" var="hit_ball_id">2</variable>
+    <variable id="ball-2-state-1" var="ball_2_state">1</variable>
+    <variable id="ball-2-state-2" var="ball_2_state">2</variable>
+    <variable id="ball-2-state-3" var="ball_2_state">3</variable>
+    <variable id="ball-2-state-5" var="ball_2_state">5</variable>
+    <after id="ball-2-reassign-ready" duration="1s">
+        <all>
+            <filter id="ball-2-state-3"/>
+            <filter id="match-is-running"/>
+        </all>
+    </after>
+    <variable id="holding-ball-3" var="holds_ball_3">1</variable>
+    <variable id="ball-3-not-in-flight" var="ball_3_flight_seq">0</variable>
+    <not id="ball-3-in-flight">
+        <filter id="ball-3-not-in-flight"/>
+    </not>
+    <after id="ball-3-miss-timeout" duration="3s" filter="ball-3-in-flight"/>
+    <variable id="hit-is-ball-3" var="hit_ball_id">3</variable>
+    <variable id="ball-3-state-1" var="ball_3_state">1</variable>
+    <variable id="ball-3-state-2" var="ball_3_state">2</variable>
+    <variable id="ball-3-state-3" var="ball_3_state">3</variable>
+    <variable id="ball-3-state-5" var="ball_3_state">5</variable>
+    <after id="ball-3-reassign-ready" duration="1s">
+        <all>
+            <filter id="ball-3-state-3"/>
+            <filter id="match-is-running"/>
+        </all>
+    </after>
+    <variable id="holding-ball-4" var="holds_ball_4">1</variable>
+    <variable id="ball-4-not-in-flight" var="ball_4_flight_seq">0</variable>
+    <not id="ball-4-in-flight">
+        <filter id="ball-4-not-in-flight"/>
+    </not>
+    <after id="ball-4-miss-timeout" duration="3s" filter="ball-4-in-flight"/>
+    <variable id="hit-is-ball-4" var="hit_ball_id">4</variable>
+    <variable id="ball-4-state-1" var="ball_4_state">1</variable>
+    <variable id="ball-4-state-2" var="ball_4_state">2</variable>
+    <variable id="ball-4-state-3" var="ball_4_state">3</variable>
+    <variable id="ball-4-state-5" var="ball_4_state">5</variable>
+    <after id="ball-4-reassign-ready" duration="1s">
+        <all>
+            <filter id="ball-4-state-3"/>
+            <filter id="match-is-running"/>
+        </all>
+    </after>
+    <variable id="holding-ball-5" var="holds_ball_5">1</variable>
+    <variable id="ball-5-not-in-flight" var="ball_5_flight_seq">0</variable>
+    <not id="ball-5-in-flight">
+        <filter id="ball-5-not-in-flight"/>
+    </not>
+    <after id="ball-5-miss-timeout" duration="3s" filter="ball-5-in-flight"/>
+    <variable id="hit-is-ball-5" var="hit_ball_id">5</variable>
+    <variable id="ball-5-state-1" var="ball_5_state">1</variable>
+    <variable id="ball-5-state-2" var="ball_5_state">2</variable>
+    <variable id="ball-5-state-3" var="ball_5_state">3</variable>
+    <variable id="ball-5-state-5" var="ball_5_state">5</variable>
+    <after id="ball-5-reassign-ready" duration="1s">
+        <all>
+            <filter id="ball-5-state-3"/>
+            <filter id="match-is-running"/>
+        </all>
+    </after>
+    <variable id="holding-ball-6" var="holds_ball_6">1</variable>
+    <variable id="ball-6-not-in-flight" var="ball_6_flight_seq">0</variable>
+    <not id="ball-6-in-flight">
+        <filter id="ball-6-not-in-flight"/>
+    </not>
+    <after id="ball-6-miss-timeout" duration="3s" filter="ball-6-in-flight"/>
+    <variable id="hit-is-ball-6" var="hit_ball_id">6</variable>
+    <variable id="ball-6-state-1" var="ball_6_state">1</variable>
+    <variable id="ball-6-state-2" var="ball_6_state">2</variable>
+    <variable id="ball-6-state-3" var="ball_6_state">3</variable>
+    <variable id="ball-6-state-5" var="ball_6_state">5</variable>
+    <after id="ball-6-reassign-ready" duration="1s">
+        <all>
+            <filter id="ball-6-state-3"/>
+            <filter id="match-is-running"/>
+        </all>
+    </after>
+    <variable id="holding-ball-7" var="holds_ball_7">1</variable>
+    <variable id="ball-7-not-in-flight" var="ball_7_flight_seq">0</variable>
+    <not id="ball-7-in-flight">
+        <filter id="ball-7-not-in-flight"/>
+    </not>
+    <after id="ball-7-miss-timeout" duration="3s" filter="ball-7-in-flight"/>
+    <variable id="hit-is-ball-7" var="hit_ball_id">7</variable>
+    <variable id="ball-7-state-1" var="ball_7_state">1</variable>
+    <variable id="ball-7-state-2" var="ball_7_state">2</variable>
+    <variable id="ball-7-state-3" var="ball_7_state">3</variable>
+    <variable id="ball-7-state-5" var="ball_7_state">5</variable>
+    <after id="ball-7-reassign-ready" duration="1s">
+        <all>
+            <filter id="ball-7-state-3"/>
+            <filter id="match-is-running"/>
+        </all>
+    </after>
+    <variable id="holding-ball-8" var="holds_ball_8">1</variable>
+    <variable id="ball-8-not-in-flight" var="ball_8_flight_seq">0</variable>
+    <not id="ball-8-in-flight">
+        <filter id="ball-8-not-in-flight"/>
+    </not>
+    <after id="ball-8-miss-timeout" duration="3s" filter="ball-8-in-flight"/>
+    <variable id="hit-is-ball-8" var="hit_ball_id">8</variable>
+    <variable id="ball-8-state-1" var="ball_8_state">1</variable>
+    <variable id="ball-8-state-2" var="ball_8_state">2</variable>
+    <variable id="ball-8-state-3" var="ball_8_state">3</variable>
+    <variable id="ball-8-state-5" var="ball_8_state">5</variable>
+    <after id="ball-8-reassign-ready" duration="1s">
+        <all>
+            <filter id="ball-8-state-3"/>
+            <filter id="match-is-running"/>
+        </all>
+    </after>
+    <variable id="holding-ball-9" var="holds_ball_9">1</variable>
+    <variable id="ball-9-not-in-flight" var="ball_9_flight_seq">0</variable>
+    <not id="ball-9-in-flight">
+        <filter id="ball-9-not-in-flight"/>
+    </not>
+    <after id="ball-9-miss-timeout" duration="3s" filter="ball-9-in-flight"/>
+    <variable id="hit-is-ball-9" var="hit_ball_id">9</variable>
+    <variable id="ball-9-state-1" var="ball_9_state">1</variable>
+    <variable id="ball-9-state-2" var="ball_9_state">2</variable>
+    <variable id="ball-9-state-3" var="ball_9_state">3</variable>
+    <variable id="ball-9-state-5" var="ball_9_state">5</variable>
+    <after id="ball-9-reassign-ready" duration="1s">
+        <all>
+            <filter id="ball-9-state-3"/>
+            <filter id="match-is-running"/>
+        </all>
+    </after>
+    <variable id="holding-ball-10" var="holds_ball_10">1</variable>
+    <variable id="ball-10-not-in-flight" var="ball_10_flight_seq">0</variable>
+    <not id="ball-10-in-flight">
+        <filter id="ball-10-not-in-flight"/>
+    </not>
+    <after id="ball-10-miss-timeout" duration="3s" filter="ball-10-in-flight"/>
+    <variable id="hit-is-ball-10" var="hit_ball_id">10</variable>
+    <variable id="ball-10-state-1" var="ball_10_state">1</variable>
+    <variable id="ball-10-state-2" var="ball_10_state">2</variable>
+    <variable id="ball-10-state-3" var="ball_10_state">3</variable>
+    <variable id="ball-10-state-5" var="ball_10_state">5</variable>
+    <after id="ball-10-reassign-ready" duration="1s">
+        <all>
+            <filter id="ball-10-state-3"/>
+            <filter id="match-is-running"/>
+        </all>
+    </after>
+    <any id="holding-any-ball">
+        <filter id="holding-ball-1"/>
+        <filter id="holding-ball-2"/>
+        <filter id="holding-ball-3"/>
+        <filter id="holding-ball-4"/>
+        <filter id="holding-ball-5"/>
+        <filter id="holding-ball-6"/>
+        <filter id="holding-ball-7"/>
+        <filter id="holding-ball-8"/>
+        <filter id="holding-ball-9"/>
+        <filter id="holding-ball-10"/>
+    </any>
+    <not id="not-holding-ball">
+        <filter id="holding-any-ball"/>
+    </not>
+    <any id="has-ball-in-flight">
+        <filter id="ball-1-in-flight"/>
+        <filter id="ball-2-in-flight"/>
+        <filter id="ball-3-in-flight"/>
+        <filter id="ball-4-in-flight"/>
+        <filter id="ball-5-in-flight"/>
+        <filter id="ball-6-in-flight"/>
+        <filter id="ball-7-in-flight"/>
+        <filter id="ball-8-in-flight"/>
+        <filter id="ball-9-in-flight"/>
+        <filter id="ball-10-in-flight"/>
+    </any>
+    <all id="thrown-ball-hit">
+        <filter id="projectile-damage"/>
+        <filter id="has-ball-in-flight"/>
+    </all>
+    <variable id="hit-ball-pending" var="hit_ball_id">[1,oo)</variable>
+    <variable id="hit-outcome-catch" var="hit_outcome_type">1</variable>
+    <variable id="hit-outcome-intercept" var="hit_outcome_type">2</variable>
+    <variable id="hit-outcome-invalid" var="hit_outcome_type">3</variable>
+    <variable id="oldest-flight-match" var="flight_seq_diff">0</variable>
+    <variable id="lowest-pick-roll-match" var="random_pick_roll">0</variable>
+    <variable id="no-pick-roll-found" var="lowest_pick_roll">99</variable>
+    <variable id="no-active-balls" var="active_ball_count">0</variable>
+    <variable id="middle-spawn-side-a" var="middle_spawn_flip">[0,0.5)</variable>
+    <variable id="middle-spawn-side-b" var="middle_spawn_flip">[0.5,1]</variable>
+    <variable id="side-coin-is-left" var="side_coin_flip">[0,0.5)</variable>
+    <variable id="preferred-side-match" scope="player" value="team_area - preferred_side_area">0</variable>
+    <all id="eligible-ball-receiver">
+        <filter id="is-participating"/>
+        <filter id="is-side-area"/>
+        <filter id="not-holding-ball"/>
+    </all>
+    <all id="eligible-preferred-receiver">
+        <filter id="eligible-ball-receiver"/>
+        <filter id="preferred-side-match"/>
+    </all>
+    <variable id="below-arena-floor" var="player.y">(-oo,60)</variable>
+    <all id="misplaced-left-player">
+        <filter id="is-participating"/>
+        <filter id="is-left-area"/>
+        <any>
+            <not>
+                <filter id="ka-reg-left"/>
+            </not>
+            <filter id="below-arena-floor"/>
+        </any>
+    </all>
+    <all id="misplaced-middle-player">
+        <filter id="is-participating"/>
+        <filter id="is-middle-area"/>
+        <any>
+            <not>
+                <filter id="ka-reg-mid"/>
+            </not>
+            <filter id="below-arena-floor"/>
+            <variable var="player.y">[81,oo)</variable>
+        </any>
+    </all>
+    <all id="misplaced-right-player">
+        <filter id="is-participating"/>
+        <filter id="is-right-area"/>
+        <any>
+            <not>
+                <filter id="ka-reg-right"/>
+            </not>
+            <filter id="below-arena-floor"/>
+        </any>
+    </all>
+    <all id="observer-has-ball-state">
+        <filter id="is-observing"/>
+        <any>
+            <filter id="holding-any-ball"/>
+            <filter id="has-ball-in-flight"/>
+        </any>
+    </all>
+</filters>
+<actions>
+    <action id="ka-restock" scope="player">
+        <action filter="holding-ball-1">
+            <action id="ka-grant-1"/>
+        </action>
+        <action filter="holding-ball-2">
+            <action id="ka-grant-2"/>
+        </action>
+        <action filter="holding-ball-3">
+            <action id="ka-grant-3"/>
+        </action>
+        <action filter="holding-ball-4">
+            <action id="ka-grant-4"/>
+        </action>
+        <action filter="holding-ball-5">
+            <action id="ka-grant-5"/>
+        </action>
+        <action filter="holding-ball-6">
+            <action id="ka-grant-6"/>
+        </action>
+        <action filter="holding-ball-7">
+            <action id="ka-grant-7"/>
+        </action>
+        <action filter="holding-ball-8">
+            <action id="ka-grant-8"/>
+        </action>
+        <action filter="holding-ball-9">
+            <action id="ka-grant-9"/>
+        </action>
+        <action filter="holding-ball-10">
+            <action id="ka-grant-10"/>
+        </action>
+    </action>
+    <action id="ka-grant-1" scope="player">
+        <replace-item>
+            <find material="snowball" name="`f`lBall #1" lore="`7Right click to throw it across|`8ball 1" consumable="ka-use-1" locked="true"/>
+            <replace material="air"/>
+        </replace-item>
+        <kit id="ka-item-1"/>
+    </action>
+    <action id="ka-grant-2" scope="player">
+        <replace-item>
+            <find material="snowball" name="`f`lBall #2" lore="`7Right click to throw it across|`8ball 2" consumable="ka-use-2" locked="true"/>
+            <replace material="air"/>
+        </replace-item>
+        <kit id="ka-item-2"/>
+    </action>
+    <action id="ka-grant-3" scope="player">
+        <replace-item>
+            <find material="snowball" name="`f`lBall #3" lore="`7Right click to throw it across|`8ball 3" consumable="ka-use-3" locked="true"/>
+            <replace material="air"/>
+        </replace-item>
+        <kit id="ka-item-3"/>
+    </action>
+    <action id="ka-grant-4" scope="player">
+        <replace-item>
+            <find material="snowball" name="`f`lBall #4" lore="`7Right click to throw it across|`8ball 4" consumable="ka-use-4" locked="true"/>
+            <replace material="air"/>
+        </replace-item>
+        <kit id="ka-item-4"/>
+    </action>
+    <action id="ka-grant-5" scope="player">
+        <replace-item>
+            <find material="snowball" name="`f`lBall #5" lore="`7Right click to throw it across|`8ball 5" consumable="ka-use-5" locked="true"/>
+            <replace material="air"/>
+        </replace-item>
+        <kit id="ka-item-5"/>
+    </action>
+    <action id="ka-grant-6" scope="player">
+        <replace-item>
+            <find material="snowball" name="`f`lBall #6" lore="`7Right click to throw it across|`8ball 6" consumable="ka-use-6" locked="true"/>
+            <replace material="air"/>
+        </replace-item>
+        <kit id="ka-item-6"/>
+    </action>
+    <action id="ka-grant-7" scope="player">
+        <replace-item>
+            <find material="snowball" name="`f`lBall #7" lore="`7Right click to throw it across|`8ball 7" consumable="ka-use-7" locked="true"/>
+            <replace material="air"/>
+        </replace-item>
+        <kit id="ka-item-7"/>
+    </action>
+    <action id="ka-grant-8" scope="player">
+        <replace-item>
+            <find material="snowball" name="`f`lBall #8" lore="`7Right click to throw it across|`8ball 8" consumable="ka-use-8" locked="true"/>
+            <replace material="air"/>
+        </replace-item>
+        <kit id="ka-item-8"/>
+    </action>
+    <action id="ka-grant-9" scope="player">
+        <replace-item>
+            <find material="snowball" name="`f`lBall #9" lore="`7Right click to throw it across|`8ball 9" consumable="ka-use-9" locked="true"/>
+            <replace material="air"/>
+        </replace-item>
+        <kit id="ka-item-9"/>
+    </action>
+    <action id="ka-grant-10" scope="player">
+        <replace-item>
+            <find material="snowball" name="`f`lBall #10" lore="`7Right click to throw it across|`8ball 10" consumable="ka-use-10" locked="true"/>
+            <replace material="air"/>
+        </replace-item>
+        <kit id="ka-item-10"/>
+    </action>
+    <action id="ka-act-fly" scope="player">
+        <action filter="is-middle-area">
+            <kit id="ka-kit-fly-on"/>
+        </action>
+        <action filter="is-side-area">
+            <kit id="ka-kit-fly-off"/>
+        </action>
+    </action>
+    <action id="ka-reset-player" scope="player">
+        <set var="holds_ball_1" value="0"/>
+        <set var="ball_1_flight_seq" value="0"/>
+        <set var="holds_ball_2" value="0"/>
+        <set var="ball_2_flight_seq" value="0"/>
+        <set var="holds_ball_3" value="0"/>
+        <set var="ball_3_flight_seq" value="0"/>
+        <set var="holds_ball_4" value="0"/>
+        <set var="ball_4_flight_seq" value="0"/>
+        <set var="holds_ball_5" value="0"/>
+        <set var="ball_5_flight_seq" value="0"/>
+        <set var="holds_ball_6" value="0"/>
+        <set var="ball_6_flight_seq" value="0"/>
+        <set var="holds_ball_7" value="0"/>
+        <set var="ball_7_flight_seq" value="0"/>
+        <set var="holds_ball_8" value="0"/>
+        <set var="ball_8_flight_seq" value="0"/>
+        <set var="holds_ball_9" value="0"/>
+        <set var="ball_9_flight_seq" value="0"/>
+        <set var="holds_ball_10" value="0"/>
+        <set var="ball_10_flight_seq" value="0"/>
+    </action>
+    <action id="ka-throw-1" scope="player" filter="holding-ball-1">
+        <set var="throw_sequence" value="throw_sequence + 1"/>
+        <set var="ball_1_flight_seq" value="throw_sequence"/>
+        <set var="holds_ball_1" value="0"/>
+        <set var="ball_1_state" value="2"/>
+    </action>
+    <action id="ka-throw-2" scope="player" filter="holding-ball-2">
+        <set var="throw_sequence" value="throw_sequence + 1"/>
+        <set var="ball_2_flight_seq" value="throw_sequence"/>
+        <set var="holds_ball_2" value="0"/>
+        <set var="ball_2_state" value="2"/>
+    </action>
+    <action id="ka-throw-3" scope="player" filter="holding-ball-3">
+        <set var="throw_sequence" value="throw_sequence + 1"/>
+        <set var="ball_3_flight_seq" value="throw_sequence"/>
+        <set var="holds_ball_3" value="0"/>
+        <set var="ball_3_state" value="2"/>
+    </action>
+    <action id="ka-throw-4" scope="player" filter="holding-ball-4">
+        <set var="throw_sequence" value="throw_sequence + 1"/>
+        <set var="ball_4_flight_seq" value="throw_sequence"/>
+        <set var="holds_ball_4" value="0"/>
+        <set var="ball_4_state" value="2"/>
+    </action>
+    <action id="ka-throw-5" scope="player" filter="holding-ball-5">
+        <set var="throw_sequence" value="throw_sequence + 1"/>
+        <set var="ball_5_flight_seq" value="throw_sequence"/>
+        <set var="holds_ball_5" value="0"/>
+        <set var="ball_5_state" value="2"/>
+    </action>
+    <action id="ka-throw-6" scope="player" filter="holding-ball-6">
+        <set var="throw_sequence" value="throw_sequence + 1"/>
+        <set var="ball_6_flight_seq" value="throw_sequence"/>
+        <set var="holds_ball_6" value="0"/>
+        <set var="ball_6_state" value="2"/>
+    </action>
+    <action id="ka-throw-7" scope="player" filter="holding-ball-7">
+        <set var="throw_sequence" value="throw_sequence + 1"/>
+        <set var="ball_7_flight_seq" value="throw_sequence"/>
+        <set var="holds_ball_7" value="0"/>
+        <set var="ball_7_state" value="2"/>
+    </action>
+    <action id="ka-throw-8" scope="player" filter="holding-ball-8">
+        <set var="throw_sequence" value="throw_sequence + 1"/>
+        <set var="ball_8_flight_seq" value="throw_sequence"/>
+        <set var="holds_ball_8" value="0"/>
+        <set var="ball_8_state" value="2"/>
+    </action>
+    <action id="ka-throw-9" scope="player" filter="holding-ball-9">
+        <set var="throw_sequence" value="throw_sequence + 1"/>
+        <set var="ball_9_flight_seq" value="throw_sequence"/>
+        <set var="holds_ball_9" value="0"/>
+        <set var="ball_9_state" value="2"/>
+    </action>
+    <action id="ka-throw-10" scope="player" filter="holding-ball-10">
+        <set var="throw_sequence" value="throw_sequence + 1"/>
+        <set var="ball_10_flight_seq" value="throw_sequence"/>
+        <set var="holds_ball_10" value="0"/>
+        <set var="ball_10_state" value="2"/>
+    </action>
+    <action id="ka-miss-1" scope="player">
+        <set var="ball_1_flight_seq" value="0"/>
+        <set var="ball_1_state" value="3"/>
+        <sound preset="OBJECTIVE_MODE"/>
+    </action>
+    <action id="ka-miss-2" scope="player">
+        <set var="ball_2_flight_seq" value="0"/>
+        <set var="ball_2_state" value="3"/>
+        <sound preset="OBJECTIVE_MODE"/>
+    </action>
+    <action id="ka-miss-3" scope="player">
+        <set var="ball_3_flight_seq" value="0"/>
+        <set var="ball_3_state" value="3"/>
+        <sound preset="OBJECTIVE_MODE"/>
+    </action>
+    <action id="ka-miss-4" scope="player">
+        <set var="ball_4_flight_seq" value="0"/>
+        <set var="ball_4_state" value="3"/>
+        <sound preset="OBJECTIVE_MODE"/>
+    </action>
+    <action id="ka-miss-5" scope="player">
+        <set var="ball_5_flight_seq" value="0"/>
+        <set var="ball_5_state" value="3"/>
+        <sound preset="OBJECTIVE_MODE"/>
+    </action>
+    <action id="ka-miss-6" scope="player">
+        <set var="ball_6_flight_seq" value="0"/>
+        <set var="ball_6_state" value="3"/>
+        <sound preset="OBJECTIVE_MODE"/>
+    </action>
+    <action id="ka-miss-7" scope="player">
+        <set var="ball_7_flight_seq" value="0"/>
+        <set var="ball_7_state" value="3"/>
+        <sound preset="OBJECTIVE_MODE"/>
+    </action>
+    <action id="ka-miss-8" scope="player">
+        <set var="ball_8_flight_seq" value="0"/>
+        <set var="ball_8_state" value="3"/>
+        <sound preset="OBJECTIVE_MODE"/>
+    </action>
+    <action id="ka-miss-9" scope="player">
+        <set var="ball_9_flight_seq" value="0"/>
+        <set var="ball_9_state" value="3"/>
+        <sound preset="OBJECTIVE_MODE"/>
+    </action>
+    <action id="ka-miss-10" scope="player">
+        <set var="ball_10_flight_seq" value="0"/>
+        <set var="ball_10_state" value="3"/>
+        <sound preset="OBJECTIVE_MODE"/>
+    </action>
+    <action id="ka-hit-attacker" scope="player" filter="thrown-ball-hit">
+        <set var="hit_ball_id" value="0"/>
+        <set var="oldest_flight_seq" value="1000000"/>
+        <action filter="ball-1-in-flight">
+            <set var="oldest_flight_seq" value="min(oldest_flight_seq, ball_1_flight_seq)"/>
+        </action>
+        <action filter="ball-2-in-flight">
+            <set var="oldest_flight_seq" value="min(oldest_flight_seq, ball_2_flight_seq)"/>
+        </action>
+        <action filter="ball-3-in-flight">
+            <set var="oldest_flight_seq" value="min(oldest_flight_seq, ball_3_flight_seq)"/>
+        </action>
+        <action filter="ball-4-in-flight">
+            <set var="oldest_flight_seq" value="min(oldest_flight_seq, ball_4_flight_seq)"/>
+        </action>
+        <action filter="ball-5-in-flight">
+            <set var="oldest_flight_seq" value="min(oldest_flight_seq, ball_5_flight_seq)"/>
+        </action>
+        <action filter="ball-6-in-flight">
+            <set var="oldest_flight_seq" value="min(oldest_flight_seq, ball_6_flight_seq)"/>
+        </action>
+        <action filter="ball-7-in-flight">
+            <set var="oldest_flight_seq" value="min(oldest_flight_seq, ball_7_flight_seq)"/>
+        </action>
+        <action filter="ball-8-in-flight">
+            <set var="oldest_flight_seq" value="min(oldest_flight_seq, ball_8_flight_seq)"/>
+        </action>
+        <action filter="ball-9-in-flight">
+            <set var="oldest_flight_seq" value="min(oldest_flight_seq, ball_9_flight_seq)"/>
+        </action>
+        <action filter="ball-10-in-flight">
+            <set var="oldest_flight_seq" value="min(oldest_flight_seq, ball_10_flight_seq)"/>
+        </action>
+        <action filter="ball-1-in-flight">
+            <set var="flight_seq_diff" value="ball_1_flight_seq - oldest_flight_seq"/>
+            <action filter="oldest-flight-match">
+                <set var="ball_1_flight_seq" value="0"/>
+                <set var="hit_ball_id" value="1"/>
+            </action>
+        </action>
+        <action filter="ball-2-in-flight">
+            <set var="flight_seq_diff" value="ball_2_flight_seq - oldest_flight_seq"/>
+            <action filter="oldest-flight-match">
+                <set var="ball_2_flight_seq" value="0"/>
+                <set var="hit_ball_id" value="2"/>
+            </action>
+        </action>
+        <action filter="ball-3-in-flight">
+            <set var="flight_seq_diff" value="ball_3_flight_seq - oldest_flight_seq"/>
+            <action filter="oldest-flight-match">
+                <set var="ball_3_flight_seq" value="0"/>
+                <set var="hit_ball_id" value="3"/>
+            </action>
+        </action>
+        <action filter="ball-4-in-flight">
+            <set var="flight_seq_diff" value="ball_4_flight_seq - oldest_flight_seq"/>
+            <action filter="oldest-flight-match">
+                <set var="ball_4_flight_seq" value="0"/>
+                <set var="hit_ball_id" value="4"/>
+            </action>
+        </action>
+        <action filter="ball-5-in-flight">
+            <set var="flight_seq_diff" value="ball_5_flight_seq - oldest_flight_seq"/>
+            <action filter="oldest-flight-match">
+                <set var="ball_5_flight_seq" value="0"/>
+                <set var="hit_ball_id" value="5"/>
+            </action>
+        </action>
+        <action filter="ball-6-in-flight">
+            <set var="flight_seq_diff" value="ball_6_flight_seq - oldest_flight_seq"/>
+            <action filter="oldest-flight-match">
+                <set var="ball_6_flight_seq" value="0"/>
+                <set var="hit_ball_id" value="6"/>
+            </action>
+        </action>
+        <action filter="ball-7-in-flight">
+            <set var="flight_seq_diff" value="ball_7_flight_seq - oldest_flight_seq"/>
+            <action filter="oldest-flight-match">
+                <set var="ball_7_flight_seq" value="0"/>
+                <set var="hit_ball_id" value="7"/>
+            </action>
+        </action>
+        <action filter="ball-8-in-flight">
+            <set var="flight_seq_diff" value="ball_8_flight_seq - oldest_flight_seq"/>
+            <action filter="oldest-flight-match">
+                <set var="ball_8_flight_seq" value="0"/>
+                <set var="hit_ball_id" value="8"/>
+            </action>
+        </action>
+        <action filter="ball-9-in-flight">
+            <set var="flight_seq_diff" value="ball_9_flight_seq - oldest_flight_seq"/>
+            <action filter="oldest-flight-match">
+                <set var="ball_9_flight_seq" value="0"/>
+                <set var="hit_ball_id" value="9"/>
+            </action>
+        </action>
+        <action filter="ball-10-in-flight">
+            <set var="flight_seq_diff" value="ball_10_flight_seq - oldest_flight_seq"/>
+            <action filter="oldest-flight-match">
+                <set var="ball_10_flight_seq" value="0"/>
+                <set var="hit_ball_id" value="10"/>
+            </action>
+        </action>
+        <set var="hit_outcome_type" value="3"/>
+        <action filter="is-pass-catch">
+            <set var="hit_outcome_type" value="1"/>
+            <set var="score" value="score + pass_points"/>
+            <message text="`a+10 `7Pass connected!"/>
+            <sound preset="SCORE"/>
+        </action>
+        <action filter="is-middle-intercept">
+            <set var="hit_outcome_type" value="2"/>
+            <message text="`c✖ Intercepted by the middle! `7It goes to a random player on a side."/>
+            <sound preset="OBJECTIVE_BAD"/>
+        </action>
+        <action filter="hit-outcome-invalid">
+            <sound preset="OBJECTIVE_MODE"/>
+        </action>
+    </action>
+    <action id="ka-hit-victim" scope="player" filter="hit-ball-pending">
+        <action filter="hit-is-ball-1">
+            <action filter="hit-outcome-catch">
+                <set var="score" value="score + pass_points"/>
+                <action filter="holding-any-ball">
+                    <set var="ball_1_state" value="3"/>
+                    <message text="`a+10 `7Pass caught! You already hold a ball, so this one goes to a random player on a side."/>
+                    <sound preset="SCORE"/>
+                </action>
+                <action filter="not-holding-ball">
+                    <set var="holds_ball_1" value="1"/>
+                    <set var="ball_1_state" value="1"/>
+                    <action id="ka-grant-1"/>
+                    <message text="`a+10 `6You caught the ball, throw it back! `f`lBall #1"/>
+                    <sound preset="ALERT"/>
+                </action>
+            </action>
+            <action filter="hit-outcome-intercept">
+                <set var="score" value="score + intercept_points"/>
+                <set var="ball_1_state" value="3"/>
+                <switch-scope inner="team">
+                    <message text="`6`l+100 `eInterception!"/>
+                    <sound preset="OBJECTIVE_GOOD"/>
+                </switch-scope>
+            </action>
+            <action filter="hit-outcome-invalid">
+                <set var="ball_1_state" value="3"/>
+            </action>
+        </action>
+        <action filter="hit-is-ball-2">
+            <action filter="hit-outcome-catch">
+                <set var="score" value="score + pass_points"/>
+                <action filter="holding-any-ball">
+                    <set var="ball_2_state" value="3"/>
+                    <message text="`a+10 `7Pass caught! You already hold a ball, so this one goes to a random player on a side."/>
+                    <sound preset="SCORE"/>
+                </action>
+                <action filter="not-holding-ball">
+                    <set var="holds_ball_2" value="1"/>
+                    <set var="ball_2_state" value="1"/>
+                    <action id="ka-grant-2"/>
+                    <message text="`a+10 `6You caught the ball, throw it back! `f`lBall #2"/>
+                    <sound preset="ALERT"/>
+                </action>
+            </action>
+            <action filter="hit-outcome-intercept">
+                <set var="score" value="score + intercept_points"/>
+                <set var="ball_2_state" value="3"/>
+                <switch-scope inner="team">
+                    <message text="`6`l+100 `eInterception!"/>
+                    <sound preset="OBJECTIVE_GOOD"/>
+                </switch-scope>
+            </action>
+            <action filter="hit-outcome-invalid">
+                <set var="ball_2_state" value="3"/>
+            </action>
+        </action>
+        <action filter="hit-is-ball-3">
+            <action filter="hit-outcome-catch">
+                <set var="score" value="score + pass_points"/>
+                <action filter="holding-any-ball">
+                    <set var="ball_3_state" value="3"/>
+                    <message text="`a+10 `7Pass caught! You already hold a ball, so this one goes to a random player on a side."/>
+                    <sound preset="SCORE"/>
+                </action>
+                <action filter="not-holding-ball">
+                    <set var="holds_ball_3" value="1"/>
+                    <set var="ball_3_state" value="1"/>
+                    <action id="ka-grant-3"/>
+                    <message text="`a+10 `6You caught the ball, throw it back! `f`lBall #3"/>
+                    <sound preset="ALERT"/>
+                </action>
+            </action>
+            <action filter="hit-outcome-intercept">
+                <set var="score" value="score + intercept_points"/>
+                <set var="ball_3_state" value="3"/>
+                <switch-scope inner="team">
+                    <message text="`6`l+100 `eInterception!"/>
+                    <sound preset="OBJECTIVE_GOOD"/>
+                </switch-scope>
+            </action>
+            <action filter="hit-outcome-invalid">
+                <set var="ball_3_state" value="3"/>
+            </action>
+        </action>
+        <action filter="hit-is-ball-4">
+            <action filter="hit-outcome-catch">
+                <set var="score" value="score + pass_points"/>
+                <action filter="holding-any-ball">
+                    <set var="ball_4_state" value="3"/>
+                    <message text="`a+10 `7Pass caught! You already hold a ball, so this one goes to a random player on a side."/>
+                    <sound preset="SCORE"/>
+                </action>
+                <action filter="not-holding-ball">
+                    <set var="holds_ball_4" value="1"/>
+                    <set var="ball_4_state" value="1"/>
+                    <action id="ka-grant-4"/>
+                    <message text="`a+10 `6You caught the ball, throw it back! `f`lBall #4"/>
+                    <sound preset="ALERT"/>
+                </action>
+            </action>
+            <action filter="hit-outcome-intercept">
+                <set var="score" value="score + intercept_points"/>
+                <set var="ball_4_state" value="3"/>
+                <switch-scope inner="team">
+                    <message text="`6`l+100 `eInterception!"/>
+                    <sound preset="OBJECTIVE_GOOD"/>
+                </switch-scope>
+            </action>
+            <action filter="hit-outcome-invalid">
+                <set var="ball_4_state" value="3"/>
+            </action>
+        </action>
+        <action filter="hit-is-ball-5">
+            <action filter="hit-outcome-catch">
+                <set var="score" value="score + pass_points"/>
+                <action filter="holding-any-ball">
+                    <set var="ball_5_state" value="3"/>
+                    <message text="`a+10 `7Pass caught! You already hold a ball, so this one goes to a random player on a side."/>
+                    <sound preset="SCORE"/>
+                </action>
+                <action filter="not-holding-ball">
+                    <set var="holds_ball_5" value="1"/>
+                    <set var="ball_5_state" value="1"/>
+                    <action id="ka-grant-5"/>
+                    <message text="`a+10 `6You caught the ball, throw it back! `f`lBall #5"/>
+                    <sound preset="ALERT"/>
+                </action>
+            </action>
+            <action filter="hit-outcome-intercept">
+                <set var="score" value="score + intercept_points"/>
+                <set var="ball_5_state" value="3"/>
+                <switch-scope inner="team">
+                    <message text="`6`l+100 `eInterception!"/>
+                    <sound preset="OBJECTIVE_GOOD"/>
+                </switch-scope>
+            </action>
+            <action filter="hit-outcome-invalid">
+                <set var="ball_5_state" value="3"/>
+            </action>
+        </action>
+        <action filter="hit-is-ball-6">
+            <action filter="hit-outcome-catch">
+                <set var="score" value="score + pass_points"/>
+                <action filter="holding-any-ball">
+                    <set var="ball_6_state" value="3"/>
+                    <message text="`a+10 `7Pass caught! You already hold a ball, so this one goes to a random player on a side."/>
+                    <sound preset="SCORE"/>
+                </action>
+                <action filter="not-holding-ball">
+                    <set var="holds_ball_6" value="1"/>
+                    <set var="ball_6_state" value="1"/>
+                    <action id="ka-grant-6"/>
+                    <message text="`a+10 `6You caught the ball, throw it back! `f`lBall #6"/>
+                    <sound preset="ALERT"/>
+                </action>
+            </action>
+            <action filter="hit-outcome-intercept">
+                <set var="score" value="score + intercept_points"/>
+                <set var="ball_6_state" value="3"/>
+                <switch-scope inner="team">
+                    <message text="`6`l+100 `eInterception!"/>
+                    <sound preset="OBJECTIVE_GOOD"/>
+                </switch-scope>
+            </action>
+            <action filter="hit-outcome-invalid">
+                <set var="ball_6_state" value="3"/>
+            </action>
+        </action>
+        <action filter="hit-is-ball-7">
+            <action filter="hit-outcome-catch">
+                <set var="score" value="score + pass_points"/>
+                <action filter="holding-any-ball">
+                    <set var="ball_7_state" value="3"/>
+                    <message text="`a+10 `7Pass caught! You already hold a ball, so this one goes to a random player on a side."/>
+                    <sound preset="SCORE"/>
+                </action>
+                <action filter="not-holding-ball">
+                    <set var="holds_ball_7" value="1"/>
+                    <set var="ball_7_state" value="1"/>
+                    <action id="ka-grant-7"/>
+                    <message text="`a+10 `6You caught the ball, throw it back! `f`lBall #7"/>
+                    <sound preset="ALERT"/>
+                </action>
+            </action>
+            <action filter="hit-outcome-intercept">
+                <set var="score" value="score + intercept_points"/>
+                <set var="ball_7_state" value="3"/>
+                <switch-scope inner="team">
+                    <message text="`6`l+100 `eInterception!"/>
+                    <sound preset="OBJECTIVE_GOOD"/>
+                </switch-scope>
+            </action>
+            <action filter="hit-outcome-invalid">
+                <set var="ball_7_state" value="3"/>
+            </action>
+        </action>
+        <action filter="hit-is-ball-8">
+            <action filter="hit-outcome-catch">
+                <set var="score" value="score + pass_points"/>
+                <action filter="holding-any-ball">
+                    <set var="ball_8_state" value="3"/>
+                    <message text="`a+10 `7Pass caught! You already hold a ball, so this one goes to a random player on a side."/>
+                    <sound preset="SCORE"/>
+                </action>
+                <action filter="not-holding-ball">
+                    <set var="holds_ball_8" value="1"/>
+                    <set var="ball_8_state" value="1"/>
+                    <action id="ka-grant-8"/>
+                    <message text="`a+10 `6You caught the ball, throw it back! `f`lBall #8"/>
+                    <sound preset="ALERT"/>
+                </action>
+            </action>
+            <action filter="hit-outcome-intercept">
+                <set var="score" value="score + intercept_points"/>
+                <set var="ball_8_state" value="3"/>
+                <switch-scope inner="team">
+                    <message text="`6`l+100 `eInterception!"/>
+                    <sound preset="OBJECTIVE_GOOD"/>
+                </switch-scope>
+            </action>
+            <action filter="hit-outcome-invalid">
+                <set var="ball_8_state" value="3"/>
+            </action>
+        </action>
+        <action filter="hit-is-ball-9">
+            <action filter="hit-outcome-catch">
+                <set var="score" value="score + pass_points"/>
+                <action filter="holding-any-ball">
+                    <set var="ball_9_state" value="3"/>
+                    <message text="`a+10 `7Pass caught! You already hold a ball, so this one goes to a random player on a side."/>
+                    <sound preset="SCORE"/>
+                </action>
+                <action filter="not-holding-ball">
+                    <set var="holds_ball_9" value="1"/>
+                    <set var="ball_9_state" value="1"/>
+                    <action id="ka-grant-9"/>
+                    <message text="`a+10 `6You caught the ball, throw it back! `f`lBall #9"/>
+                    <sound preset="ALERT"/>
+                </action>
+            </action>
+            <action filter="hit-outcome-intercept">
+                <set var="score" value="score + intercept_points"/>
+                <set var="ball_9_state" value="3"/>
+                <switch-scope inner="team">
+                    <message text="`6`l+100 `eInterception!"/>
+                    <sound preset="OBJECTIVE_GOOD"/>
+                </switch-scope>
+            </action>
+            <action filter="hit-outcome-invalid">
+                <set var="ball_9_state" value="3"/>
+            </action>
+        </action>
+        <action filter="hit-is-ball-10">
+            <action filter="hit-outcome-catch">
+                <set var="score" value="score + pass_points"/>
+                <action filter="holding-any-ball">
+                    <set var="ball_10_state" value="3"/>
+                    <message text="`a+10 `7Pass caught! You already hold a ball, so this one goes to a random player on a side."/>
+                    <sound preset="SCORE"/>
+                </action>
+                <action filter="not-holding-ball">
+                    <set var="holds_ball_10" value="1"/>
+                    <set var="ball_10_state" value="1"/>
+                    <action id="ka-grant-10"/>
+                    <message text="`a+10 `6You caught the ball, throw it back! `f`lBall #10"/>
+                    <sound preset="ALERT"/>
+                </action>
+            </action>
+            <action filter="hit-outcome-intercept">
+                <set var="score" value="score + intercept_points"/>
+                <set var="ball_10_state" value="3"/>
+                <switch-scope inner="team">
+                    <message text="`6`l+100 `eInterception!"/>
+                    <sound preset="OBJECTIVE_GOOD"/>
+                </switch-scope>
+            </action>
+            <action filter="hit-outcome-invalid">
+                <set var="ball_10_state" value="3"/>
+            </action>
+        </action>
+        <set var="hit_ball_id" value="0"/>
+    </action>
+    <action id="ka-give-1" scope="match">
+        <switch-scope inner="player">
+            <set var="random_pick_roll" value="99"/>
+        </switch-scope>
+        <set var="lowest_pick_roll" value="99"/>
+        <switch-scope inner="player" filter="eligible-preferred-receiver">
+            <set var="random_pick_roll" value="random()"/>
+            <set var="lowest_pick_roll" value="min(random_pick_roll, lowest_pick_roll)"/>
+        </switch-scope>
+        <action filter="no-pick-roll-found">
+            <switch-scope inner="player" filter="eligible-ball-receiver">
+                <set var="random_pick_roll" value="random()"/>
+                <set var="lowest_pick_roll" value="min(random_pick_roll, lowest_pick_roll)"/>
+            </switch-scope>
+        </action>
+        <action filter="no-pick-roll-found">
+            <set var="ball_1_state" value="5"/>
+        </action>
+        <switch-scope inner="player" filter="eligible-ball-receiver">
+            <set var="random_pick_roll" value="random_pick_roll - lowest_pick_roll"/>
+            <action filter="lowest-pick-roll-match">
+                <set var="random_pick_roll" value="99"/>
+                <set var="holds_ball_1" value="1"/>
+                <set var="ball_1_state" value="1"/>
+                <message text="`6You've got the ball, throw it! `f`lBall #1"/>
+                <sound preset="ALERT"/>
+                <action id="ka-grant-1"/>
+            </action>
+        </switch-scope>
+    </action>
+    <action id="ka-reassign-1" scope="match">
+        <set var="side_coin_flip" value="random()"/>
+        <set var="preferred_side_area" value="3"/>
+        <action filter="side-coin-is-left">
+            <set var="preferred_side_area" value="1"/>
+        </action>
+        <action id="ka-give-1"/>
+    </action>
+    <action id="ka-give-2" scope="match">
+        <switch-scope inner="player">
+            <set var="random_pick_roll" value="99"/>
+        </switch-scope>
+        <set var="lowest_pick_roll" value="99"/>
+        <switch-scope inner="player" filter="eligible-preferred-receiver">
+            <set var="random_pick_roll" value="random()"/>
+            <set var="lowest_pick_roll" value="min(random_pick_roll, lowest_pick_roll)"/>
+        </switch-scope>
+        <action filter="no-pick-roll-found">
+            <switch-scope inner="player" filter="eligible-ball-receiver">
+                <set var="random_pick_roll" value="random()"/>
+                <set var="lowest_pick_roll" value="min(random_pick_roll, lowest_pick_roll)"/>
+            </switch-scope>
+        </action>
+        <action filter="no-pick-roll-found">
+            <set var="ball_2_state" value="5"/>
+        </action>
+        <switch-scope inner="player" filter="eligible-ball-receiver">
+            <set var="random_pick_roll" value="random_pick_roll - lowest_pick_roll"/>
+            <action filter="lowest-pick-roll-match">
+                <set var="random_pick_roll" value="99"/>
+                <set var="holds_ball_2" value="1"/>
+                <set var="ball_2_state" value="1"/>
+                <message text="`6You've got the ball, throw it! `f`lBall #2"/>
+                <sound preset="ALERT"/>
+                <action id="ka-grant-2"/>
+            </action>
+        </switch-scope>
+    </action>
+    <action id="ka-reassign-2" scope="match">
+        <set var="side_coin_flip" value="random()"/>
+        <set var="preferred_side_area" value="3"/>
+        <action filter="side-coin-is-left">
+            <set var="preferred_side_area" value="1"/>
+        </action>
+        <action id="ka-give-2"/>
+    </action>
+    <action id="ka-give-3" scope="match">
+        <switch-scope inner="player">
+            <set var="random_pick_roll" value="99"/>
+        </switch-scope>
+        <set var="lowest_pick_roll" value="99"/>
+        <switch-scope inner="player" filter="eligible-preferred-receiver">
+            <set var="random_pick_roll" value="random()"/>
+            <set var="lowest_pick_roll" value="min(random_pick_roll, lowest_pick_roll)"/>
+        </switch-scope>
+        <action filter="no-pick-roll-found">
+            <switch-scope inner="player" filter="eligible-ball-receiver">
+                <set var="random_pick_roll" value="random()"/>
+                <set var="lowest_pick_roll" value="min(random_pick_roll, lowest_pick_roll)"/>
+            </switch-scope>
+        </action>
+        <action filter="no-pick-roll-found">
+            <set var="ball_3_state" value="5"/>
+        </action>
+        <switch-scope inner="player" filter="eligible-ball-receiver">
+            <set var="random_pick_roll" value="random_pick_roll - lowest_pick_roll"/>
+            <action filter="lowest-pick-roll-match">
+                <set var="random_pick_roll" value="99"/>
+                <set var="holds_ball_3" value="1"/>
+                <set var="ball_3_state" value="1"/>
+                <message text="`6You've got the ball, throw it! `f`lBall #3"/>
+                <sound preset="ALERT"/>
+                <action id="ka-grant-3"/>
+            </action>
+        </switch-scope>
+    </action>
+    <action id="ka-reassign-3" scope="match">
+        <set var="side_coin_flip" value="random()"/>
+        <set var="preferred_side_area" value="3"/>
+        <action filter="side-coin-is-left">
+            <set var="preferred_side_area" value="1"/>
+        </action>
+        <action id="ka-give-3"/>
+    </action>
+    <action id="ka-give-4" scope="match">
+        <switch-scope inner="player">
+            <set var="random_pick_roll" value="99"/>
+        </switch-scope>
+        <set var="lowest_pick_roll" value="99"/>
+        <switch-scope inner="player" filter="eligible-preferred-receiver">
+            <set var="random_pick_roll" value="random()"/>
+            <set var="lowest_pick_roll" value="min(random_pick_roll, lowest_pick_roll)"/>
+        </switch-scope>
+        <action filter="no-pick-roll-found">
+            <switch-scope inner="player" filter="eligible-ball-receiver">
+                <set var="random_pick_roll" value="random()"/>
+                <set var="lowest_pick_roll" value="min(random_pick_roll, lowest_pick_roll)"/>
+            </switch-scope>
+        </action>
+        <action filter="no-pick-roll-found">
+            <set var="ball_4_state" value="5"/>
+        </action>
+        <switch-scope inner="player" filter="eligible-ball-receiver">
+            <set var="random_pick_roll" value="random_pick_roll - lowest_pick_roll"/>
+            <action filter="lowest-pick-roll-match">
+                <set var="random_pick_roll" value="99"/>
+                <set var="holds_ball_4" value="1"/>
+                <set var="ball_4_state" value="1"/>
+                <message text="`6You've got the ball, throw it! `f`lBall #4"/>
+                <sound preset="ALERT"/>
+                <action id="ka-grant-4"/>
+            </action>
+        </switch-scope>
+    </action>
+    <action id="ka-reassign-4" scope="match">
+        <set var="side_coin_flip" value="random()"/>
+        <set var="preferred_side_area" value="3"/>
+        <action filter="side-coin-is-left">
+            <set var="preferred_side_area" value="1"/>
+        </action>
+        <action id="ka-give-4"/>
+    </action>
+    <action id="ka-give-5" scope="match">
+        <switch-scope inner="player">
+            <set var="random_pick_roll" value="99"/>
+        </switch-scope>
+        <set var="lowest_pick_roll" value="99"/>
+        <switch-scope inner="player" filter="eligible-preferred-receiver">
+            <set var="random_pick_roll" value="random()"/>
+            <set var="lowest_pick_roll" value="min(random_pick_roll, lowest_pick_roll)"/>
+        </switch-scope>
+        <action filter="no-pick-roll-found">
+            <switch-scope inner="player" filter="eligible-ball-receiver">
+                <set var="random_pick_roll" value="random()"/>
+                <set var="lowest_pick_roll" value="min(random_pick_roll, lowest_pick_roll)"/>
+            </switch-scope>
+        </action>
+        <action filter="no-pick-roll-found">
+            <set var="ball_5_state" value="5"/>
+        </action>
+        <switch-scope inner="player" filter="eligible-ball-receiver">
+            <set var="random_pick_roll" value="random_pick_roll - lowest_pick_roll"/>
+            <action filter="lowest-pick-roll-match">
+                <set var="random_pick_roll" value="99"/>
+                <set var="holds_ball_5" value="1"/>
+                <set var="ball_5_state" value="1"/>
+                <message text="`6You've got the ball, throw it! `f`lBall #5"/>
+                <sound preset="ALERT"/>
+                <action id="ka-grant-5"/>
+            </action>
+        </switch-scope>
+    </action>
+    <action id="ka-reassign-5" scope="match">
+        <set var="side_coin_flip" value="random()"/>
+        <set var="preferred_side_area" value="3"/>
+        <action filter="side-coin-is-left">
+            <set var="preferred_side_area" value="1"/>
+        </action>
+        <action id="ka-give-5"/>
+    </action>
+    <action id="ka-give-6" scope="match">
+        <switch-scope inner="player">
+            <set var="random_pick_roll" value="99"/>
+        </switch-scope>
+        <set var="lowest_pick_roll" value="99"/>
+        <switch-scope inner="player" filter="eligible-preferred-receiver">
+            <set var="random_pick_roll" value="random()"/>
+            <set var="lowest_pick_roll" value="min(random_pick_roll, lowest_pick_roll)"/>
+        </switch-scope>
+        <action filter="no-pick-roll-found">
+            <switch-scope inner="player" filter="eligible-ball-receiver">
+                <set var="random_pick_roll" value="random()"/>
+                <set var="lowest_pick_roll" value="min(random_pick_roll, lowest_pick_roll)"/>
+            </switch-scope>
+        </action>
+        <action filter="no-pick-roll-found">
+            <set var="ball_6_state" value="5"/>
+        </action>
+        <switch-scope inner="player" filter="eligible-ball-receiver">
+            <set var="random_pick_roll" value="random_pick_roll - lowest_pick_roll"/>
+            <action filter="lowest-pick-roll-match">
+                <set var="random_pick_roll" value="99"/>
+                <set var="holds_ball_6" value="1"/>
+                <set var="ball_6_state" value="1"/>
+                <message text="`6You've got the ball, throw it! `f`lBall #6"/>
+                <sound preset="ALERT"/>
+                <action id="ka-grant-6"/>
+            </action>
+        </switch-scope>
+    </action>
+    <action id="ka-reassign-6" scope="match">
+        <set var="side_coin_flip" value="random()"/>
+        <set var="preferred_side_area" value="3"/>
+        <action filter="side-coin-is-left">
+            <set var="preferred_side_area" value="1"/>
+        </action>
+        <action id="ka-give-6"/>
+    </action>
+    <action id="ka-give-7" scope="match">
+        <switch-scope inner="player">
+            <set var="random_pick_roll" value="99"/>
+        </switch-scope>
+        <set var="lowest_pick_roll" value="99"/>
+        <switch-scope inner="player" filter="eligible-preferred-receiver">
+            <set var="random_pick_roll" value="random()"/>
+            <set var="lowest_pick_roll" value="min(random_pick_roll, lowest_pick_roll)"/>
+        </switch-scope>
+        <action filter="no-pick-roll-found">
+            <switch-scope inner="player" filter="eligible-ball-receiver">
+                <set var="random_pick_roll" value="random()"/>
+                <set var="lowest_pick_roll" value="min(random_pick_roll, lowest_pick_roll)"/>
+            </switch-scope>
+        </action>
+        <action filter="no-pick-roll-found">
+            <set var="ball_7_state" value="5"/>
+        </action>
+        <switch-scope inner="player" filter="eligible-ball-receiver">
+            <set var="random_pick_roll" value="random_pick_roll - lowest_pick_roll"/>
+            <action filter="lowest-pick-roll-match">
+                <set var="random_pick_roll" value="99"/>
+                <set var="holds_ball_7" value="1"/>
+                <set var="ball_7_state" value="1"/>
+                <message text="`6You've got the ball, throw it! `f`lBall #7"/>
+                <sound preset="ALERT"/>
+                <action id="ka-grant-7"/>
+            </action>
+        </switch-scope>
+    </action>
+    <action id="ka-reassign-7" scope="match">
+        <set var="side_coin_flip" value="random()"/>
+        <set var="preferred_side_area" value="3"/>
+        <action filter="side-coin-is-left">
+            <set var="preferred_side_area" value="1"/>
+        </action>
+        <action id="ka-give-7"/>
+    </action>
+    <action id="ka-give-8" scope="match">
+        <switch-scope inner="player">
+            <set var="random_pick_roll" value="99"/>
+        </switch-scope>
+        <set var="lowest_pick_roll" value="99"/>
+        <switch-scope inner="player" filter="eligible-preferred-receiver">
+            <set var="random_pick_roll" value="random()"/>
+            <set var="lowest_pick_roll" value="min(random_pick_roll, lowest_pick_roll)"/>
+        </switch-scope>
+        <action filter="no-pick-roll-found">
+            <switch-scope inner="player" filter="eligible-ball-receiver">
+                <set var="random_pick_roll" value="random()"/>
+                <set var="lowest_pick_roll" value="min(random_pick_roll, lowest_pick_roll)"/>
+            </switch-scope>
+        </action>
+        <action filter="no-pick-roll-found">
+            <set var="ball_8_state" value="5"/>
+        </action>
+        <switch-scope inner="player" filter="eligible-ball-receiver">
+            <set var="random_pick_roll" value="random_pick_roll - lowest_pick_roll"/>
+            <action filter="lowest-pick-roll-match">
+                <set var="random_pick_roll" value="99"/>
+                <set var="holds_ball_8" value="1"/>
+                <set var="ball_8_state" value="1"/>
+                <message text="`6You've got the ball, throw it! `f`lBall #8"/>
+                <sound preset="ALERT"/>
+                <action id="ka-grant-8"/>
+            </action>
+        </switch-scope>
+    </action>
+    <action id="ka-reassign-8" scope="match">
+        <set var="side_coin_flip" value="random()"/>
+        <set var="preferred_side_area" value="3"/>
+        <action filter="side-coin-is-left">
+            <set var="preferred_side_area" value="1"/>
+        </action>
+        <action id="ka-give-8"/>
+    </action>
+    <action id="ka-give-9" scope="match">
+        <switch-scope inner="player">
+            <set var="random_pick_roll" value="99"/>
+        </switch-scope>
+        <set var="lowest_pick_roll" value="99"/>
+        <switch-scope inner="player" filter="eligible-preferred-receiver">
+            <set var="random_pick_roll" value="random()"/>
+            <set var="lowest_pick_roll" value="min(random_pick_roll, lowest_pick_roll)"/>
+        </switch-scope>
+        <action filter="no-pick-roll-found">
+            <switch-scope inner="player" filter="eligible-ball-receiver">
+                <set var="random_pick_roll" value="random()"/>
+                <set var="lowest_pick_roll" value="min(random_pick_roll, lowest_pick_roll)"/>
+            </switch-scope>
+        </action>
+        <action filter="no-pick-roll-found">
+            <set var="ball_9_state" value="5"/>
+        </action>
+        <switch-scope inner="player" filter="eligible-ball-receiver">
+            <set var="random_pick_roll" value="random_pick_roll - lowest_pick_roll"/>
+            <action filter="lowest-pick-roll-match">
+                <set var="random_pick_roll" value="99"/>
+                <set var="holds_ball_9" value="1"/>
+                <set var="ball_9_state" value="1"/>
+                <message text="`6You've got the ball, throw it! `f`lBall #9"/>
+                <sound preset="ALERT"/>
+                <action id="ka-grant-9"/>
+            </action>
+        </switch-scope>
+    </action>
+    <action id="ka-reassign-9" scope="match">
+        <set var="side_coin_flip" value="random()"/>
+        <set var="preferred_side_area" value="3"/>
+        <action filter="side-coin-is-left">
+            <set var="preferred_side_area" value="1"/>
+        </action>
+        <action id="ka-give-9"/>
+    </action>
+    <action id="ka-give-10" scope="match">
+        <switch-scope inner="player">
+            <set var="random_pick_roll" value="99"/>
+        </switch-scope>
+        <set var="lowest_pick_roll" value="99"/>
+        <switch-scope inner="player" filter="eligible-preferred-receiver">
+            <set var="random_pick_roll" value="random()"/>
+            <set var="lowest_pick_roll" value="min(random_pick_roll, lowest_pick_roll)"/>
+        </switch-scope>
+        <action filter="no-pick-roll-found">
+            <switch-scope inner="player" filter="eligible-ball-receiver">
+                <set var="random_pick_roll" value="random()"/>
+                <set var="lowest_pick_roll" value="min(random_pick_roll, lowest_pick_roll)"/>
+            </switch-scope>
+        </action>
+        <action filter="no-pick-roll-found">
+            <set var="ball_10_state" value="5"/>
+        </action>
+        <switch-scope inner="player" filter="eligible-ball-receiver">
+            <set var="random_pick_roll" value="random_pick_roll - lowest_pick_roll"/>
+            <action filter="lowest-pick-roll-match">
+                <set var="random_pick_roll" value="99"/>
+                <set var="holds_ball_10" value="1"/>
+                <set var="ball_10_state" value="1"/>
+                <message text="`6You've got the ball, throw it! `f`lBall #10"/>
+                <sound preset="ALERT"/>
+                <action id="ka-grant-10"/>
+            </action>
+        </switch-scope>
+    </action>
+    <action id="ka-reassign-10" scope="match">
+        <set var="side_coin_flip" value="random()"/>
+        <set var="preferred_side_area" value="3"/>
+        <action filter="side-coin-is-left">
+            <set var="preferred_side_area" value="1"/>
+        </action>
+        <action id="ka-give-10"/>
+    </action>
+    <action id="ka-act-round-1" scope="match">
+        <set var="current_round" value="1"/>
+        <set var="blue_team_area" value="1"/>
+        <set var="red_team_area" value="2"/>
+        <set var="yellow_team_area" value="3"/>
+        <fill region="ka-reg-glass-left" material="stained glass:11" update="false"/>
+        <fill region="ka-reg-glass-mid" material="stained glass:14" update="false"/>
+        <fill region="ka-reg-letters" material="stained glass:14" update="false"/>
+        <fill region="ka-reg-glass-right" material="stained glass:4" update="false"/>
+        <action id="ka-act-round-reset"/>
+        <switch-scope inner="player" observers="true">
+            <message text="`c`lKeep Away from Red `r`7(Round 1 of 6)" title="`c`lKeep Away from Red" subtitle="`7Round 1 of 6" fade-in="0.0s" stay="2.0s" fade-out="0.4s"/>
+            <sound preset="ALERT"/>
+            <action filter="is-middle-area">
+                <message text="`eYou are in the middle: intercept for 100!"/>
+            </action>
+            <action filter="is-side-area">
+                <message text="`aPass across: 10 per catch!"/>
+            </action>
+        </switch-scope>
+    </action>
+    <action id="ka-act-round-2" scope="match">
+        <set var="current_round" value="2"/>
+        <set var="red_team_area" value="1"/>
+        <set var="blue_team_area" value="2"/>
+        <set var="yellow_team_area" value="3"/>
+        <fill region="ka-reg-glass-left" material="stained glass:14" update="false"/>
+        <fill region="ka-reg-glass-mid" material="stained glass:11" update="false"/>
+        <fill region="ka-reg-letters" material="stained glass:11" update="false"/>
+        <fill region="ka-reg-glass-right" material="stained glass:4" update="false"/>
+        <action id="ka-act-round-reset"/>
+        <switch-scope inner="player" observers="true">
+            <message text="`9`lKeep Away from Blue `r`7(Round 2 of 6)" title="`9`lKeep Away from Blue" subtitle="`7Round 2 of 6" fade-in="0.0s" stay="2.0s" fade-out="0.4s"/>
+            <sound preset="ALERT"/>
+            <action filter="is-middle-area">
+                <message text="`eYou are in the middle: intercept for 100!"/>
+            </action>
+            <action filter="is-side-area">
+                <message text="`aPass across: 10 per catch!"/>
+            </action>
+        </switch-scope>
+    </action>
+    <action id="ka-act-round-3" scope="match">
+        <set var="current_round" value="3"/>
+        <set var="red_team_area" value="1"/>
+        <set var="yellow_team_area" value="2"/>
+        <set var="blue_team_area" value="3"/>
+        <fill region="ka-reg-glass-left" material="stained glass:14" update="false"/>
+        <fill region="ka-reg-glass-mid" material="stained glass:4" update="false"/>
+        <fill region="ka-reg-letters" material="stained glass:4" update="false"/>
+        <fill region="ka-reg-glass-right" material="stained glass:11" update="false"/>
+        <action id="ka-act-round-reset"/>
+        <switch-scope inner="player" observers="true">
+            <message text="`e`lKeep Away from Yellow `r`7(Round 3 of 6)" title="`e`lKeep Away from Yellow" subtitle="`7Round 3 of 6" fade-in="0.0s" stay="2.0s" fade-out="0.4s"/>
+            <sound preset="ALERT"/>
+            <action filter="is-middle-area">
+                <message text="`eYou are in the middle: intercept for 100!"/>
+            </action>
+            <action filter="is-side-area">
+                <message text="`aPass across: 10 per catch!"/>
+            </action>
+        </switch-scope>
+    </action>
+    <action id="ka-act-round-4" scope="match">
+        <set var="current_round" value="4"/>
+        <set var="yellow_team_area" value="1"/>
+        <set var="red_team_area" value="2"/>
+        <set var="blue_team_area" value="3"/>
+        <fill region="ka-reg-glass-left" material="stained glass:4" update="false"/>
+        <fill region="ka-reg-glass-mid" material="stained glass:14" update="false"/>
+        <fill region="ka-reg-letters" material="stained glass:14" update="false"/>
+        <fill region="ka-reg-glass-right" material="stained glass:11" update="false"/>
+        <action id="ka-act-round-reset"/>
+        <switch-scope inner="player" observers="true">
+            <message text="`c`lKeep Away from Red `r`7(Round 4 of 6)" title="`c`lKeep Away from Red" subtitle="`7Round 4 of 6" fade-in="0.0s" stay="2.0s" fade-out="0.4s"/>
+            <sound preset="ALERT"/>
+            <action filter="is-middle-area">
+                <message text="`eYou are in the middle: intercept for 100!"/>
+            </action>
+            <action filter="is-side-area">
+                <message text="`aPass across: 10 per catch!"/>
+            </action>
+        </switch-scope>
+    </action>
+    <action id="ka-act-round-5" scope="match">
+        <set var="current_round" value="5"/>
+        <set var="yellow_team_area" value="1"/>
+        <set var="blue_team_area" value="2"/>
+        <set var="red_team_area" value="3"/>
+        <fill region="ka-reg-glass-left" material="stained glass:4" update="false"/>
+        <fill region="ka-reg-glass-mid" material="stained glass:11" update="false"/>
+        <fill region="ka-reg-letters" material="stained glass:11" update="false"/>
+        <fill region="ka-reg-glass-right" material="stained glass:14" update="false"/>
+        <action id="ka-act-round-reset"/>
+        <switch-scope inner="player" observers="true">
+            <message text="`9`lKeep Away from Blue `r`7(Round 5 of 6)" title="`9`lKeep Away from Blue" subtitle="`7Round 5 of 6" fade-in="0.0s" stay="2.0s" fade-out="0.4s"/>
+            <sound preset="ALERT"/>
+            <action filter="is-middle-area">
+                <message text="`eYou are in the middle: intercept for 100!"/>
+            </action>
+            <action filter="is-side-area">
+                <message text="`aPass across: 10 per catch!"/>
+            </action>
+        </switch-scope>
+    </action>
+    <action id="ka-act-round-6" scope="match">
+        <set var="current_round" value="6"/>
+        <set var="blue_team_area" value="1"/>
+        <set var="yellow_team_area" value="2"/>
+        <set var="red_team_area" value="3"/>
+        <fill region="ka-reg-glass-left" material="stained glass:11" update="false"/>
+        <fill region="ka-reg-glass-mid" material="stained glass:4" update="false"/>
+        <fill region="ka-reg-letters" material="stained glass:4" update="false"/>
+        <fill region="ka-reg-glass-right" material="stained glass:14" update="false"/>
+        <action id="ka-act-round-reset"/>
+        <switch-scope inner="player" observers="true">
+            <message text="`e`lKeep Away from Yellow `r`7(Round 6 of 6)" title="`e`lKeep Away from Yellow" subtitle="`7Round 6 of 6 `6- Final round!" fade-in="0.0s" stay="2.0s" fade-out="0.4s"/>
+            <sound preset="ALERT"/>
+            <action filter="is-middle-area">
+                <message text="`eYou are in the middle: intercept for 100!"/>
+            </action>
+            <action filter="is-side-area">
+                <message text="`aPass across: 10 per catch!"/>
+            </action>
+        </switch-scope>
+    </action>
+    <action id="ka-act-round-reset" scope="match">
+        <set var="ball_1_state" value="0"/>
+        <set var="ball_2_state" value="0"/>
+        <set var="ball_3_state" value="0"/>
+        <set var="ball_4_state" value="0"/>
+        <set var="ball_5_state" value="0"/>
+        <set var="ball_6_state" value="0"/>
+        <set var="ball_7_state" value="0"/>
+        <set var="ball_8_state" value="0"/>
+        <set var="ball_9_state" value="0"/>
+        <set var="ball_10_state" value="0"/>
+        <set var="hit_ball_id" value="0"/>
+        <switch-scope inner="player">
+            <action id="ka-reset-player"/>
+            <action filter="is-participating">
+                <kit id="ka-kit-round"/>
+                <action id="ka-place"/>
+                <sound preset="PORTAL"/>
+                <action id="ka-act-fly"/>
+            </action>
+        </switch-scope>
+        <set var="preferred_side_area" value="1"/>
+        <action id="ka-give-1"/>
+        <set var="preferred_side_area" value="1"/>
+        <action id="ka-give-2"/>
+        <set var="preferred_side_area" value="1"/>
+        <action id="ka-give-3"/>
+        <set var="preferred_side_area" value="1"/>
+        <action id="ka-give-4"/>
+        <set var="preferred_side_area" value="1"/>
+        <action id="ka-give-5"/>
+        <set var="preferred_side_area" value="3"/>
+        <action id="ka-give-6"/>
+        <set var="preferred_side_area" value="3"/>
+        <action id="ka-give-7"/>
+        <set var="preferred_side_area" value="3"/>
+        <action id="ka-give-8"/>
+        <set var="preferred_side_area" value="3"/>
+        <action id="ka-give-9"/>
+        <set var="preferred_side_area" value="3"/>
+        <action id="ka-give-10"/>
+    </action>
+    <action id="ka-place" scope="player">
+        <action filter="is-left-area">
+            <teleport region="ka-spawn-left" y="65" yaw="0" pitch="0"/>
+        </action>
+        <action filter="is-right-area">
+            <teleport region="ka-spawn-right" y="65" yaw="180" pitch="0"/>
+        </action>
+        <action filter="is-middle-area">
+            <set var="middle_spawn_flip" value="random()"/>
+            <action filter="middle-spawn-side-a">
+                <teleport region="ka-spawn-mid-pz" y="65" yaw="180" pitch="0"/>
+            </action>
+            <action filter="middle-spawn-side-b">
+                <teleport region="ka-spawn-mid-nz" y="65" yaw="0" pitch="0"/>
+            </action>
+        </action>
+    </action>
+    <action id="ka-act-tick" scope="match">
+        <action filter="ball-1-state-1">
+            <set var="active_ball_count" value="0"/>
+            <switch-scope inner="player" filter="holding-ball-1">
+                <set var="active_ball_count" value="active_ball_count + 1"/>
+            </switch-scope>
+            <action filter="no-active-balls">
+                <set var="ball_1_state" value="3"/>
+            </action>
+        </action>
+        <action filter="ball-1-state-2">
+            <set var="active_ball_count" value="0"/>
+            <switch-scope inner="player" filter="ball-1-in-flight">
+                <set var="active_ball_count" value="active_ball_count + 1"/>
+            </switch-scope>
+            <action filter="no-active-balls">
+                <set var="ball_1_state" value="3"/>
+            </action>
+        </action>
+        <action filter="ball-1-state-5">
+            <set var="ball_1_state" value="3"/>
+        </action>
+        <action filter="ball-2-state-1">
+            <set var="active_ball_count" value="0"/>
+            <switch-scope inner="player" filter="holding-ball-2">
+                <set var="active_ball_count" value="active_ball_count + 1"/>
+            </switch-scope>
+            <action filter="no-active-balls">
+                <set var="ball_2_state" value="3"/>
+            </action>
+        </action>
+        <action filter="ball-2-state-2">
+            <set var="active_ball_count" value="0"/>
+            <switch-scope inner="player" filter="ball-2-in-flight">
+                <set var="active_ball_count" value="active_ball_count + 1"/>
+            </switch-scope>
+            <action filter="no-active-balls">
+                <set var="ball_2_state" value="3"/>
+            </action>
+        </action>
+        <action filter="ball-2-state-5">
+            <set var="ball_2_state" value="3"/>
+        </action>
+        <action filter="ball-3-state-1">
+            <set var="active_ball_count" value="0"/>
+            <switch-scope inner="player" filter="holding-ball-3">
+                <set var="active_ball_count" value="active_ball_count + 1"/>
+            </switch-scope>
+            <action filter="no-active-balls">
+                <set var="ball_3_state" value="3"/>
+            </action>
+        </action>
+        <action filter="ball-3-state-2">
+            <set var="active_ball_count" value="0"/>
+            <switch-scope inner="player" filter="ball-3-in-flight">
+                <set var="active_ball_count" value="active_ball_count + 1"/>
+            </switch-scope>
+            <action filter="no-active-balls">
+                <set var="ball_3_state" value="3"/>
+            </action>
+        </action>
+        <action filter="ball-3-state-5">
+            <set var="ball_3_state" value="3"/>
+        </action>
+        <action filter="ball-4-state-1">
+            <set var="active_ball_count" value="0"/>
+            <switch-scope inner="player" filter="holding-ball-4">
+                <set var="active_ball_count" value="active_ball_count + 1"/>
+            </switch-scope>
+            <action filter="no-active-balls">
+                <set var="ball_4_state" value="3"/>
+            </action>
+        </action>
+        <action filter="ball-4-state-2">
+            <set var="active_ball_count" value="0"/>
+            <switch-scope inner="player" filter="ball-4-in-flight">
+                <set var="active_ball_count" value="active_ball_count + 1"/>
+            </switch-scope>
+            <action filter="no-active-balls">
+                <set var="ball_4_state" value="3"/>
+            </action>
+        </action>
+        <action filter="ball-4-state-5">
+            <set var="ball_4_state" value="3"/>
+        </action>
+        <action filter="ball-5-state-1">
+            <set var="active_ball_count" value="0"/>
+            <switch-scope inner="player" filter="holding-ball-5">
+                <set var="active_ball_count" value="active_ball_count + 1"/>
+            </switch-scope>
+            <action filter="no-active-balls">
+                <set var="ball_5_state" value="3"/>
+            </action>
+        </action>
+        <action filter="ball-5-state-2">
+            <set var="active_ball_count" value="0"/>
+            <switch-scope inner="player" filter="ball-5-in-flight">
+                <set var="active_ball_count" value="active_ball_count + 1"/>
+            </switch-scope>
+            <action filter="no-active-balls">
+                <set var="ball_5_state" value="3"/>
+            </action>
+        </action>
+        <action filter="ball-5-state-5">
+            <set var="ball_5_state" value="3"/>
+        </action>
+        <action filter="ball-6-state-1">
+            <set var="active_ball_count" value="0"/>
+            <switch-scope inner="player" filter="holding-ball-6">
+                <set var="active_ball_count" value="active_ball_count + 1"/>
+            </switch-scope>
+            <action filter="no-active-balls">
+                <set var="ball_6_state" value="3"/>
+            </action>
+        </action>
+        <action filter="ball-6-state-2">
+            <set var="active_ball_count" value="0"/>
+            <switch-scope inner="player" filter="ball-6-in-flight">
+                <set var="active_ball_count" value="active_ball_count + 1"/>
+            </switch-scope>
+            <action filter="no-active-balls">
+                <set var="ball_6_state" value="3"/>
+            </action>
+        </action>
+        <action filter="ball-6-state-5">
+            <set var="ball_6_state" value="3"/>
+        </action>
+        <action filter="ball-7-state-1">
+            <set var="active_ball_count" value="0"/>
+            <switch-scope inner="player" filter="holding-ball-7">
+                <set var="active_ball_count" value="active_ball_count + 1"/>
+            </switch-scope>
+            <action filter="no-active-balls">
+                <set var="ball_7_state" value="3"/>
+            </action>
+        </action>
+        <action filter="ball-7-state-2">
+            <set var="active_ball_count" value="0"/>
+            <switch-scope inner="player" filter="ball-7-in-flight">
+                <set var="active_ball_count" value="active_ball_count + 1"/>
+            </switch-scope>
+            <action filter="no-active-balls">
+                <set var="ball_7_state" value="3"/>
+            </action>
+        </action>
+        <action filter="ball-7-state-5">
+            <set var="ball_7_state" value="3"/>
+        </action>
+        <action filter="ball-8-state-1">
+            <set var="active_ball_count" value="0"/>
+            <switch-scope inner="player" filter="holding-ball-8">
+                <set var="active_ball_count" value="active_ball_count + 1"/>
+            </switch-scope>
+            <action filter="no-active-balls">
+                <set var="ball_8_state" value="3"/>
+            </action>
+        </action>
+        <action filter="ball-8-state-2">
+            <set var="active_ball_count" value="0"/>
+            <switch-scope inner="player" filter="ball-8-in-flight">
+                <set var="active_ball_count" value="active_ball_count + 1"/>
+            </switch-scope>
+            <action filter="no-active-balls">
+                <set var="ball_8_state" value="3"/>
+            </action>
+        </action>
+        <action filter="ball-8-state-5">
+            <set var="ball_8_state" value="3"/>
+        </action>
+        <action filter="ball-9-state-1">
+            <set var="active_ball_count" value="0"/>
+            <switch-scope inner="player" filter="holding-ball-9">
+                <set var="active_ball_count" value="active_ball_count + 1"/>
+            </switch-scope>
+            <action filter="no-active-balls">
+                <set var="ball_9_state" value="3"/>
+            </action>
+        </action>
+        <action filter="ball-9-state-2">
+            <set var="active_ball_count" value="0"/>
+            <switch-scope inner="player" filter="ball-9-in-flight">
+                <set var="active_ball_count" value="active_ball_count + 1"/>
+            </switch-scope>
+            <action filter="no-active-balls">
+                <set var="ball_9_state" value="3"/>
+            </action>
+        </action>
+        <action filter="ball-9-state-5">
+            <set var="ball_9_state" value="3"/>
+        </action>
+        <action filter="ball-10-state-1">
+            <set var="active_ball_count" value="0"/>
+            <switch-scope inner="player" filter="holding-ball-10">
+                <set var="active_ball_count" value="active_ball_count + 1"/>
+            </switch-scope>
+            <action filter="no-active-balls">
+                <set var="ball_10_state" value="3"/>
+            </action>
+        </action>
+        <action filter="ball-10-state-2">
+            <set var="active_ball_count" value="0"/>
+            <switch-scope inner="player" filter="ball-10-in-flight">
+                <set var="active_ball_count" value="active_ball_count + 1"/>
+            </switch-scope>
+            <action filter="no-active-balls">
+                <set var="ball_10_state" value="3"/>
+            </action>
+        </action>
+        <action filter="ball-10-state-5">
+            <set var="ball_10_state" value="3"/>
+        </action>
+        <switch-scope inner="player">
+            <action filter="misplaced-left-player">
+                <action id="ka-place"/>
+            </action>
+            <action filter="misplaced-middle-player">
+                <action id="ka-place"/>
+            </action>
+            <action filter="misplaced-right-player">
+                <action id="ka-place"/>
+            </action>
+        </switch-scope>
+    </action>
+    <action id="ka-act-warn-1" scope="match">
+        <message text="`e▶ Rotation in 5 seconds: `9Blue`e take the middle next."/>
+        <sound preset="TIP"/>
+    </action>
+    <action id="ka-act-warn-2" scope="match">
+        <message text="`e▶ Rotation in 5 seconds: `eYellow`e take the middle next."/>
+        <sound preset="TIP"/>
+    </action>
+    <action id="ka-act-warn-3" scope="match">
+        <message text="`e▶ Rotation in 5 seconds: `cRed`e take the middle next."/>
+        <sound preset="TIP"/>
+    </action>
+    <action id="ka-act-warn-4" scope="match">
+        <message text="`e▶ Rotation in 5 seconds: `9Blue`e take the middle next."/>
+        <sound preset="TIP"/>
+    </action>
+    <action id="ka-act-warn-5" scope="match">
+        <message text="`e▶ Rotation in 5 seconds: `eYellow`e take the middle next."/>
+        <sound preset="TIP"/>
+    </action>
+    <action id="ka-act-warn-6" scope="match">
+        <message text="`e`l▶ 5 seconds left!"/>
+        <sound preset="ALERT"/>
+    </action>
+    <action id="ka-act-fly-alert" scope="match">
+        <switch-scope inner="player" filter="is-middle-area">
+            <message text="`e`lRemember, you can fly!" title="`e`lRemember, you can fly!" fade-in="0.0s" stay="2.0s" fade-out="0.4s"/>
+            <sound preset="TIP"/>
+        </switch-scope>
+    </action>
+    <trigger scope="player" filter="observer-has-ball-state" action="ka-reset-player" observers="true"/>
+    <trigger scope="match" filter="one-second-pulse" action="ka-act-tick"/>
+    <trigger scope="match" filter="round-1-start" action="ka-act-round-1"/>
+    <trigger scope="match" filter="round-1-warning" action="ka-act-warn-1"/>
+    <trigger scope="match" filter="round-2-start" action="ka-act-round-2"/>
+    <trigger scope="match" filter="round-2-warning" action="ka-act-warn-2"/>
+    <trigger scope="match" filter="round-3-start" action="ka-act-round-3"/>
+    <trigger scope="match" filter="round-3-warning" action="ka-act-warn-3"/>
+    <trigger scope="match" filter="round-4-start" action="ka-act-round-4"/>
+    <trigger scope="match" filter="round-4-warning" action="ka-act-warn-4"/>
+    <trigger scope="match" filter="round-5-start" action="ka-act-round-5"/>
+    <trigger scope="match" filter="round-5-warning" action="ka-act-warn-5"/>
+    <trigger scope="match" filter="round-6-start" action="ka-act-round-6"/>
+    <trigger scope="match" filter="round-6-warning" action="ka-act-warn-6"/>
+    <trigger scope="match" filter="round-1-fly-alert" action="ka-act-fly-alert"/>
+    <trigger scope="match" filter="round-2-fly-alert" action="ka-act-fly-alert"/>
+    <trigger scope="match" filter="round-3-fly-alert" action="ka-act-fly-alert"/>
+    <trigger scope="match" filter="round-4-fly-alert" action="ka-act-fly-alert"/>
+    <trigger scope="match" filter="round-5-fly-alert" action="ka-act-fly-alert"/>
+    <trigger scope="match" filter="round-6-fly-alert" action="ka-act-fly-alert"/>
+    <trigger scope="player" filter="ball-1-miss-timeout" action="ka-miss-1"/>
+    <trigger scope="match" filter="ball-1-reassign-ready" action="ka-reassign-1"/>
+    <trigger scope="player" filter="ball-2-miss-timeout" action="ka-miss-2"/>
+    <trigger scope="match" filter="ball-2-reassign-ready" action="ka-reassign-2"/>
+    <trigger scope="player" filter="ball-3-miss-timeout" action="ka-miss-3"/>
+    <trigger scope="match" filter="ball-3-reassign-ready" action="ka-reassign-3"/>
+    <trigger scope="player" filter="ball-4-miss-timeout" action="ka-miss-4"/>
+    <trigger scope="match" filter="ball-4-reassign-ready" action="ka-reassign-4"/>
+    <trigger scope="player" filter="ball-5-miss-timeout" action="ka-miss-5"/>
+    <trigger scope="match" filter="ball-5-reassign-ready" action="ka-reassign-5"/>
+    <trigger scope="player" filter="ball-6-miss-timeout" action="ka-miss-6"/>
+    <trigger scope="match" filter="ball-6-reassign-ready" action="ka-reassign-6"/>
+    <trigger scope="player" filter="ball-7-miss-timeout" action="ka-miss-7"/>
+    <trigger scope="match" filter="ball-7-reassign-ready" action="ka-reassign-7"/>
+    <trigger scope="player" filter="ball-8-miss-timeout" action="ka-miss-8"/>
+    <trigger scope="match" filter="ball-8-reassign-ready" action="ka-reassign-8"/>
+    <trigger scope="player" filter="ball-9-miss-timeout" action="ka-miss-9"/>
+    <trigger scope="match" filter="ball-9-reassign-ready" action="ka-reassign-9"/>
+    <trigger scope="player" filter="ball-10-miss-timeout" action="ka-miss-10"/>
+    <trigger scope="match" filter="ball-10-reassign-ready" action="ka-reassign-10"/>
+</actions>
+<damage attacker-action="ka-hit-attacker" victim-action="ka-hit-victim">
+    <deny>
+        <not>
+            <filter id="projectile-damage"/>
+        </not>
+    </deny>
+</damage>
+<disabledamage>
+    <damage>fall</damage>
+    <damage>entity attack</damage>
+</disabledamage>
+<friendlyfire>on</friendlyfire>
+<hunger>
+    <depletion>off</depletion>
+</hunger>
+<gamerules>
+    <doFireTick>false</doFireTick>
+    <randomTickSpeed>0</randomTickSpeed>
+    <mobGriefing>false</mobGriefing>
+    <doDaylightCycle>false</doDaylightCycle>
+</gamerules>
+<world>
+    <timelock>on</timelock>
+    <timeset>18000</timeset>
+</world>
+<itemremove>
+    <item>snowball</item>
+</itemremove>
+</map>
