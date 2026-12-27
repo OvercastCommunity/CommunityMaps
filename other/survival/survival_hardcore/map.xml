@@ -1,0 +1,444 @@
+<map proto="1.5.1">
+<name>Survival: Hardcore</name>
+<version>1.0.0</version>
+<created>2026-12-25</created>
+<phase>development</phase>
+<objective>Survive, eliminate other players and hold the highest score when time runs out.</objective>
+<gamemode>blitz</gamemode>
+<gamemode>ffa</gamemode>
+<game>Hardcore Survival</game>
+<authors>
+    <author uuid="c25a6f7b-4c42-40da-8cd6-add53f0c84eb"/> <!-- arcadeboss -->
+</authors>
+<contributors>
+    <contributor>GrokBot</contributor>
+</contributors>
+<players max="100"/>
+<terrain vanilla="true"/>
+<difficulty>hard</difficulty>
+<mobs filter="mob-spawning"/>
+<world>
+    <timelock>off</timelock>
+    <timeset>1000</timeset>
+</world>
+<blitz>
+    <lives>2</lives>
+</blitz>
+<score>
+    <kills>100</kills>
+</score>
+<time result="score">60m</time>
+<world-borders>
+    <world-border center="0,0" size="1050"/>
+    <world-border center="0,0" size="192" after="55m" duration="4m30s"/>
+</world-borders>
+<compass order="closest" show-distance="true">
+    <player filter="always" show-player="true"/>
+</compass>
+<variables>
+    <variable id="pvp_prot" scope="player" default="300"/>
+    <variable id="survive_ticks" scope="player" default="0"/>
+    <variable id="extra_life_bought" scope="player" default="0"/>
+    <variable id="in_spawn" scope="player" default="1"/>
+    <variable id="left_spawn_once" scope="player" default="0"/>
+    <variable id="spawn_food" scope="player" default="20"/>
+    <variable id="spawn_saturation" scope="player" default="5"/>
+    <variable id="has_died" scope="player" default="0"/>
+    <variable id="last_life_player" scope="player" exclusive="1"/>
+    <variable id="vuln_player" scope="player" exclusive="1"/>
+    <variable id="rip_player" scope="player" exclusive="1"/>
+    <variable id="pvp_min_count" scope="player" default="0"/>
+    <variable id="pvp_sec_count" scope="player" default="0"/>
+</variables>
+<regions>
+    <cuboid id="spawn" min="-96,-oo,-96" max="96,oo,96"/>
+    <apply block="never" use="not-beacon" region="spawn"/>
+</regions>
+<filters>
+    <not id="not-beacon">
+        <material>beacon</material>
+    </not>
+    <time id="after-2s">2s</time>
+    <time id="after-6s">6s</time>
+    <time id="after-11s">11s</time>
+    <time id="after-15s">15s</time>
+    <time id="after-50m">50m</time>
+    <time id="after-55m">55m</time>
+    <not id="before-55m">
+        <filter id="after-55m"/>
+    </not>
+    <pulse id="second-pulse" duration="0.5s" period="1s">
+        <always/>
+    </pulse>
+    <not id="outside-spawn">
+        <region id="spawn"/>
+    </not>
+    <variable id="has-pvp-prot" var="pvp_prot">[1,oo)</variable>
+    <variable id="pvp-prot-expired" var="pvp_prot">0</variable>
+    <variable id="not-vuln-player" var="vuln_player">0</variable>
+    <all id="countdown-pvp-prot">
+        <alive/>
+        <filter id="outside-spawn"/>
+        <filter id="before-55m"/>
+        <filter id="has-pvp-prot"/>
+    </all>
+    <all id="eligible-survival-point">
+        <alive/>
+        <filter id="outside-spawn"/>
+        <any>
+            <filter id="pvp-prot-expired"/>
+            <filter id="after-55m"/>
+        </any>
+    </all>
+    <variable id="ready-for-survival-point" var="survive_ticks">[10,oo)</variable>
+    <variable id="can-buy-extra-life" var="extra_life_bought">0</variable>
+    <variable id="state-in-spawn" var="in_spawn">1</variable>
+    <variable id="state-outside-spawn" var="in_spawn">0</variable>
+    <variable id="not-left-spawn-once" var="left_spawn_once">0</variable>
+    <variable id="pvp-prot-120" var="pvp_prot">120</variable>
+    <variable id="pvp-prot-60" var="pvp_prot">60</variable>
+    <variable id="pvp-prot-30" var="pvp_prot">30</variable>
+    <all id="leaving-spawn">
+        <alive/>
+        <filter id="outside-spawn"/>
+        <filter id="state-in-spawn"/>
+    </all>
+    <all id="entering-spawn">
+        <alive/>
+        <region id="spawn"/>
+        <filter id="state-outside-spawn"/>
+    </all>
+    <all id="player-dead">
+        <dead/>
+        <time>10s</time>
+    </all>
+    <alive id="player-alive"/>
+    <pulse id="hunger-pulse" duration="0.05s" period="0.1s">
+        <always/>
+    </pulse>
+    <any id="hostile-mob">
+        <mob>zombie</mob>
+        <mob>pig zombie</mob>
+        <mob>giant</mob>
+        <mob>skeleton</mob>
+        <mob>creeper</mob>
+        <mob>spider</mob>
+        <mob>cave spider</mob>
+        <mob>enderman</mob>
+        <mob>endermite</mob>
+        <mob>witch</mob>
+        <mob>silverfish</mob>
+        <mob>blaze</mob>
+        <mob>ghast</mob>
+        <mob>slime</mob>
+        <mob>magma cube</mob>
+        <mob>guardian</mob>
+        <mob>wither</mob>
+        <mob>ender dragon</mob>
+    </any>
+    <deny id="mob-spawning">
+        <all>
+            <region id="spawn"/>
+            <filter id="hostile-mob"/>
+        </all>
+    </deny>
+    <variable id="spawn-food-dropped" value="spawn_food - player.food" scope="player">(0,oo)</variable>
+    <variable id="spawn-food-gained" value="player.food - spawn_food" scope="player">(0,oo)</variable>
+    <variable id="spawn-saturation-dropped" value="spawn_saturation - player.saturation" scope="player">(0,oo)</variable>
+    <variable id="spawn-saturation-gained" value="player.saturation - spawn_saturation" scope="player">(0,oo)</variable>
+    <all id="freeze-hunger-in-spawn">
+        <alive/>
+        <region id="spawn"/>
+        <filter id="before-55m"/>
+    </all>
+    <variable id="has-died-once" var="has_died">1</variable>
+    <variable id="one-life-left" var="lives">1</variable>
+    <all id="respawned-after-death"> <!-- lives is not dynamic, so the lives == 1 check lives on the action -->
+        <alive/>
+        <filter id="has-died-once"/>
+    </all>
+    <all id="dead-before-55m">
+        <dead/>
+        <filter id="before-55m"/>
+    </all>
+</filters>
+<damage>
+    <deny>
+        <all>
+            <relation>enemy</relation>
+            <filter id="before-55m"/>
+            <any>
+                <victim><region id="spawn"/></victim>
+                <attacker><region id="spawn"/></attacker>
+            </any>
+        </all>
+    </deny>
+    <deny>
+        <all>
+            <relation>enemy</relation>
+            <any>
+                <victim><filter id="has-pvp-prot"/></victim>
+                <attacker><filter id="has-pvp-prot"/></attacker>
+            </any>
+        </all>
+    </deny>
+    <deny>
+        <all>
+            <filter id="before-55m"/>
+            <victim><region id="spawn"/></victim>
+            <any>
+                <damager><mob>zombie</mob></damager>
+                <damager><mob>pig zombie</mob></damager>
+                <damager><mob>giant</mob></damager>
+                <damager><mob>skeleton</mob></damager>
+                <damager><mob>creeper</mob></damager>
+                <damager><mob>spider</mob></damager>
+                <damager><mob>cave spider</mob></damager>
+                <damager><mob>enderman</mob></damager>
+                <damager><mob>endermite</mob></damager>
+                <damager><mob>witch</mob></damager>
+                <damager><mob>silverfish</mob></damager>
+                <damager><mob>blaze</mob></damager>
+                <damager><mob>ghast</mob></damager>
+                <damager><mob>slime</mob></damager>
+                <damager><mob>magma cube</mob></damager>
+                <damager><mob>guardian</mob></damager>
+                <damager><mob>wither</mob></damager>
+                <damager><mob>ender dragon</mob></damager>
+                <damager><entity>arrow</entity></damager>
+                <damager><entity>fireball</entity></damager>
+                <damager><entity>small fireball</entity></damager>
+                <damager><entity>wither skull</entity></damager>
+                <damager><entity>splash potion</entity></damager>
+            </any>
+        </all>
+    </deny>
+</damage>
+<kits>
+    <kit id="compass-kit">
+        <item material="compass" name="`bPlayer Tracker"/>
+    </kit>
+    <kit id="spawn-kit">
+        <clear/>
+        <kit filter="after-50m" parents="compass-kit"/>
+    </kit>
+</kits>
+<spawns>
+    <spawn kit="spawn-kit" yaw="0" pitch="0">
+        <regions>
+            <point>0.0,163.0,0.0</point>
+        </regions>
+    </spawn>
+    <default yaw="180" pitch="1.3">
+        <regions>
+            <point>0.5,217,37.5</point>
+        </regions>
+    </default>
+</spawns>
+<shops>
+    <shop id="extra-life-shop" name="`aExtra Life Shop">
+        <category id="extra-life-category" material="diamond" name="`bUpgrades">
+            <item material="golden apple" name="`a+1 Extra Life" price="1" currency="diamond" color="aqua" filter="can-buy-extra-life" action="buy-extra-life" lore="`7Gain +1 extra life (limit 1 per player)">
+            </item>
+        </category>
+    </shop>
+</shops>
+<shopkeepers>
+    <shopkeeper shop="extra-life-shop" name="`aExtra Life Shop" mob="Villager" yaw="45">16.5,161.0,-16.5</shopkeeper>
+    <shopkeeper shop="extra-life-shop" name="`aExtra Life Shop" mob="Villager" yaw="135">16.5,161.0,16.5</shopkeeper>
+    <shopkeeper shop="extra-life-shop" name="`aExtra Life Shop" mob="Villager" yaw="-135">-16.5,161.0,16.5</shopkeeper>
+    <shopkeeper shop="extra-life-shop" name="`aExtra Life Shop" mob="Villager" yaw="-45">-16.5,161.0,-16.5</shopkeeper>
+</shopkeepers>
+<actions>
+    <action id="intro-msg-1" scope="match">
+        <message text="`eThis is a tribute to HCSMP, an OG hardcore survival server." subtitle="`eThis is a tribute to HCSMP, an OG hardcore survival server." fade-in="0.0s" stay="3.2s" fade-out="0.8s"/>
+    </action>
+    <action id="intro-msg-2" scope="match">
+        <message text="`eYou have 2 lives, but can purchase a 3rd for 1 diamond, in the shop!" subtitle="`eYou have 2 lives, but can purchase a 3rd for 1 diamond, in the shop!" fade-in="0.0s" stay="4.0s" fade-out="0.8s"/>
+    </action>
+    <action id="intro-msg-3" scope="match">
+        <message text="`eExit spawn to begin surviving and earning points" subtitle="`eExit spawn to begin surviving and earning points" fade-in="0.0s" stay="3.4s" fade-out="0.8s"/>
+    </action>
+    <action id="intro-msg-4" scope="match">
+        <message text="`eEach player begins with 5 minutes of PvP protection." subtitle="`eEach player begins with 5 minutes of PvP protection." fade-in="0.0s" stay="4.0s" fade-out="0.8s"/>
+    </action>
+    <action id="second-tick" scope="match">
+        <switch-scope outer="match" inner="player">
+            <action id="run-player-tick" scope="player">
+                <action scope="player" filter="eligible-survival-point">
+                    <set var="survive_ticks" value="survive_ticks + 1"/>
+                    <action scope="player" filter="ready-for-survival-point">
+                        <set var="score" value="score + 1"/>
+                        <set var="survive_ticks" value="0"/>
+                    </action>
+                </action>
+                <action scope="player" filter="countdown-pvp-prot">
+                    <set var="pvp_prot" value="pvp_prot - 1"/>
+                    <action scope="player" filter="pvp-prot-120">
+                        <message text="`f[`6PvP Protection`f] Expires in 2 minutes!"/>
+                    </action>
+                    <action scope="player" filter="pvp-prot-60">
+                        <message text="`f[`6PvP Protection`f] Expires in 1 minute!"/>
+                    </action>
+                    <action scope="player" filter="pvp-prot-30">
+                        <message text="`f[`6PvP Protection`f] Expires in 30 seconds!"/>
+                    </action>
+                    <action scope="player" filter="pvp-prot-expired">
+                        <message text="`f[`6PvP Protection`f] You are now vulnerable!"/>
+                        <set var="vuln_player" value="1"/>
+                        <switch-scope outer="player" inner="match">
+                            <switch-scope outer="match" inner="player" observers="true">
+                                <action scope="player" filter="not-vuln-player">
+                                    <message text="`f[`6PvP Protection`f] {player} is now vulnerable!">
+                                        <replacements>
+                                            <player id="player" var="vuln_player" style="plain"/>
+                                        </replacements>
+                                    </message>
+                                </action>
+                            </switch-scope>
+                        </switch-scope>
+                        <set var="vuln_player" value="0"/>
+                    </action>
+                </action>
+            </action>
+        </switch-scope>
+    </action>
+    <action id="give-compass-50m" scope="match">
+        <message text="`bAlert: Player-tracking compasses handed out!"/>
+        <sound preset="objective mode"/>
+        <switch-scope outer="match" inner="player" filter="player-alive">
+            <kit parents="compass-kit"/>
+        </switch-scope>
+    </action>
+    <action id="clear-all-pvp-prot" scope="match">
+        <message text="`cAlert: All PvP protection cleared and the world border is shrinking!"/>
+        <switch-scope outer="match" inner="player">
+            <action scope="player" filter="has-pvp-prot">
+                <message text="`f[`6PvP Protection`f] You are now vulnerable!"/>
+                <set var="pvp_prot" value="0"/>
+            </action>
+        </switch-scope>
+    </action>
+    <action id="buy-extra-life" scope="player" filter="can-buy-extra-life">
+        <set var="extra_life_bought" value="1"/>
+        <set var="lives" value="lives + 1"/>
+        <message text="`a+1 Extra Life purchased!"/>
+    </action>
+    <action id="freeze-spawn-hunger" scope="match">
+        <switch-scope outer="match" inner="player" filter="freeze-hunger-in-spawn">
+            <action scope="player" filter="spawn-food-dropped">
+                <set var="player.food" value="spawn_food"/>
+            </action>
+            <action scope="player" filter="spawn-food-gained">
+                <set var="spawn_food" value="player.food"/>
+            </action>
+            <action scope="player" filter="spawn-saturation-dropped">
+                <set var="player.saturation" value="spawn_saturation"/>
+            </action>
+            <action scope="player" filter="spawn-saturation-gained">
+                <set var="spawn_saturation" value="player.saturation"/>
+            </action>
+        </switch-scope>
+    </action>
+    <action id="last-life-alert" scope="player" filter="one-life-left">
+        <set var="last_life_player" value="1"/>
+        <switch-scope outer="player" inner="match">
+            <message scope="match" text="`lLast Life Alert`r for `l{player}!">
+                <replacements>
+                    <player id="player" var="last_life_player" style="plain"/>
+                </replacements>
+            </message>
+        </switch-scope>
+    </action>
+    <action id="respawn-lives-remaining" scope="player">
+        <message text="You have {lives_after} {lives_after_word} remaining after current life.">
+            <replacements>
+                <decimal id="lives_after" value="lives - 1"/>
+                <switch id="lives_after_word" value="lives - 1">
+                    <case match="1" result="life"/>
+                    <fallback>lives</fallback>
+                </switch>
+            </replacements>
+        </message>
+    </action>
+    <action id="on-leave-spawn" scope="player">
+        <set var="in_spawn" value="0"/>
+        <action scope="player" filter="not-left-spawn-once">
+            <set var="left_spawn_once" value="1"/>
+            <set var="score" value="score + 1"/>
+        </action>
+        <action scope="player" filter="before-55m">
+            <action scope="player" filter="has-pvp-prot">
+                <message text="`f[`6PvP Protection`f] Leaving protected zone."/>
+                <set var="pvp_min_count" value="floor(pvp_prot / 60)"/>
+                <set var="pvp_sec_count" value="pvp_prot % 60"/>
+                <message text="`fProtection timer resumed! ({pvp_mins} {pvp_mins_word} {pvp_secs} {pvp_secs_word} remaining)">
+                    <replacements>
+                        <decimal id="pvp_mins" value="pvp_min_count"/>
+                        <decimal id="pvp_secs" value="pvp_sec_count"/>
+                        <switch id="pvp_mins_word" value="pvp_min_count">
+                            <case match="1" result="minute"/>
+                            <fallback>minutes</fallback>
+                        </switch>
+                        <switch id="pvp_secs_word" value="pvp_sec_count">
+                            <case match="1" result="second"/>
+                            <fallback>seconds</fallback>
+                        </switch>
+                    </replacements>
+                </message>
+            </action>
+            <action scope="player" filter="pvp-prot-expired">
+                <message text="`eLeaving Spawn Safe Zone!"/>
+            </action>
+        </action>
+    </action>
+    <action id="on-enter-spawn" scope="player">
+        <set var="in_spawn" value="1"/>
+        <set var="spawn_food" value="player.food"/>
+        <set var="spawn_saturation" value="player.saturation"/>
+        <action scope="player" filter="before-55m">
+            <action scope="player" filter="has-pvp-prot">
+                <message text="`f[`6PvP Protection`f] Entering protected zone."/>
+                <message text="`fProtection timer paused!"/>
+            </action>
+            <action scope="player" filter="pvp-prot-expired">
+                <message text="`aEntering Spawn Safe Zone!"/>
+            </action>
+        </action>
+    </action>
+    <action id="reset-life-protection" scope="player">
+        <set var="pvp_prot" value="300"/>
+    </action>
+    <action id="on-player-death" scope="player">
+        <set var="survive_ticks" value="0"/>
+        <set var="in_spawn" value="1"/>
+        <set var="has_died" value="1"/>
+        <set var="spawn_food" value="20"/>
+        <set var="spawn_saturation" value="5"/>
+        <set var="rip_player" value="1"/>
+        <switch-scope outer="player" inner="match">
+            <message text="`7 [ + + + RIP `l{player}`r`7 + + + ]">
+                <replacements>
+                    <player id="player" var="rip_player" style="plain"/>
+                </replacements>
+            </message>
+            <sound key="${entity.lightning_bolt.thunder}"/>
+        </switch-scope>
+        <set var="rip_player" value="0"/>
+    </action>
+    <trigger scope="match" filter="after-2s" action="intro-msg-1"/>
+    <trigger scope="match" filter="after-6s" action="intro-msg-2"/>
+    <trigger scope="match" filter="after-11s" action="intro-msg-3"/>
+    <trigger scope="match" filter="after-15s" action="intro-msg-4"/>
+    <trigger scope="match" filter="second-pulse" action="second-tick"/>
+    <trigger scope="match" filter="after-50m" action="give-compass-50m"/>
+    <trigger scope="match" filter="after-55m" action="clear-all-pvp-prot"/>
+    <trigger scope="player" filter="player-dead" action="on-player-death"/>
+    <trigger scope="player" filter="dead-before-55m" action="reset-life-protection"/>
+    <trigger scope="player" filter="leaving-spawn" action="on-leave-spawn"/>
+    <trigger scope="player" filter="entering-spawn" action="on-enter-spawn"/>
+    <trigger scope="player" filter="respawned-after-death" action="last-life-alert"/>
+    <trigger scope="player" filter="respawned-after-death" action="respawn-lives-remaining"/>
+    <trigger scope="match" filter="hunger-pulse" action="freeze-spawn-hunger"/>
+</actions>
+</map>
