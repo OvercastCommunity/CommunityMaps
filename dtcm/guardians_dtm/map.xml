@@ -1,6 +1,6 @@
 <map proto="1.5.0">
 <name>Guardians DTM</name>
-<version>1.0.0</version>
+<version>1.1.0</version>
 <objective>Destroy the enemy's monument!</objective>
 <authors>
     <author uuid="74271a2f-47c0-4bd7-9a9f-4dc7eaedabe0" contribution="Map Author, XML"/> <!-- killtrixy -->
@@ -18,10 +18,9 @@
         </item>
         <item slot="2" material="diamond pickaxe" unbreakable="true"/>
         <item slot="3" material="iron axe" unbreakable="true"/>
-        <item slot="4" material="wood" damage="1" amount="32"/>
-        <item slot="5" material="stained glass" team-color="true" amount="16"/>
+        <item slot="4" material="wood" damage="1" amount="64"/>
+        <item slot="5" material="stained glass" team-color="true" amount="32"/>
         <item slot="28" material="arrow" amount="1"/>
-        <item slot="35" material="monster egg" damage="68" amount="1"/>
         <effect duration="4s" amplifier="255">damage resistance</effect>
     </kit>
     <kit id="magenta-spawn-kit" parents="spawn-kit">
@@ -58,6 +57,21 @@
     <team id="only-magenta">magenta</team>
     <team id="only-yellow">yellow</team>
     <material id="iron-block">iron block</material>
+    <!-- Allow door and pressure-plate circuitry to update without allowing block modification. -->
+    <any id="spawn-door-physics">
+        <material>iron door block</material>
+        <material>stone plate</material>
+        <material>wood plate</material>
+        <material>gold plate</material>
+        <material>iron plate</material>
+        <material>redstone wire</material>
+        <material>redstone torch off</material>
+        <material>redstone torch on</material>
+        <material>diode block off</material>
+        <material>diode block on</material>
+        <material>redstone comparator off</material>
+        <material>redstone comparator on</material>
+    </any>
     <any id="spawn-breakable-materials">
         <material>iron block</material>
         <material>snow:0</material>
@@ -77,7 +91,6 @@
     </any>
     <time id="first-lanes-open">20m</time>
     <time id="beacon-mode-time">30m</time>
-    <time id="second-lanes-open">40m</time>
     <time id="emerald-mode-time">60m</time>
 </filters>
 <regions>
@@ -110,23 +123,15 @@
         <rectangle min="-89,65" max="-80,86"/>
         <rectangle min="-59,19" max="-50,40"/>
     </union>
-    <!-- Two water lanes open at 20 minutes and two more at 40 minutes, all at Y=0. -->
+    <!-- Two water lanes open at 20 minutes, both at Y=0. -->
     <union id="first-water-lanes">
         <cuboid id="water-lane-1" min="-30,0,61" max="-13,1,92"/>
         <cuboid id="water-lane-2" min="-126,0,13" max="-109,1,44"/>
     </union>
-    <union id="second-water-lanes">
-        <cuboid id="water-lane-3" min="-77,0,-4" max="-62,1,13"/>
-        <cuboid id="water-lane-4" min="-77,0,92" max="-62,1,109"/>
-    </union>
-    <!-- Full-height columns prohibit bridging before each pair of lanes unlocks. -->
+    <!-- Full-height columns prohibit bridging before the lanes unlock. -->
     <union id="first-lane-columns">
         <rectangle min="-30,61" max="-13,92"/>
         <rectangle min="-126,13" max="-109,44"/>
-    </union>
-    <union id="second-lane-columns">
-        <rectangle min="-77,-4" max="-62,13"/>
-        <rectangle min="-77,92" max="-62,109"/>
     </union>
     <apply region="golden-apple-spawner-block" block-break="never" block-physics="never" message="You may not break the golden apple spawner!"/>
     <apply region="parkour-blocks" block-break="never" block-place-against="never" message="You may not modify the parkour blocks!"/>
@@ -136,9 +141,8 @@
     <apply region="yellow-spawn-protection" enter="only-yellow" message="You may not enter the opponent's spawn!"/>
     <apply region="magenta-spawn-protection" block-break="magenta-resource-mining" block-place="never" message="Only iron blocks and snow layers may be broken in spawn!"/>
     <apply region="yellow-spawn-protection" block-break="yellow-resource-mining" block-place="never" message="Only iron blocks and snow layers may be broken in spawn!"/>
-    <apply region="spawn-protection" block-physics="never"/>
+    <apply region="spawn-protection" block-physics="spawn-door-physics"/>
     <apply region="first-lane-columns" block-place="first-lanes-open" message="These water lanes open after 20 minutes!"/>
-    <apply region="second-lane-columns" block-place="second-lanes-open" message="These water lanes open after 40 minutes!"/>
     <apply region="buildable-floating-islands" block-place="always" block-physics="always"/>
     <apply region="everywhere" block-place="deny(void)" message="You may not build in the void area!"/>
     <apply region="everywhere" block-physics="deny(void)"/>
@@ -159,13 +163,6 @@
             <sound preset="custom" volume="1" pitch="1"/>
         </switch-scope>
     </action>
-    <action id="open-second-water-lanes" scope="match">
-        <fill region="second-water-lanes" material="stationary water" events="false" update="false"/>
-        <switch-scope outer="match" inner="player" observers="true">
-            <message text="`bThe remaining two water lanes have opened!"/>
-            <sound preset="custom" volume="1" pitch="1"/>
-        </switch-scope>
-    </action>
     <action id="monument-mode-announcement" scope="match">
         <switch-scope outer="match" inner="player" observers="true">
             <sound preset="custom" volume="1" pitch="1"/>
@@ -173,7 +170,6 @@
     </action>
     <trigger scope="match" filter="first-lanes-open" action="open-first-water-lanes"/>
     <trigger scope="match" filter="beacon-mode-time" action="monument-mode-announcement"/>
-    <trigger scope="match" filter="second-lanes-open" action="open-second-water-lanes"/>
     <trigger scope="match" filter="emerald-mode-time" action="monument-mode-announcement"/>
 </actions>
 <mobs>
@@ -191,11 +187,12 @@
 </spawners>
 <kill-rewards>
     <kill-reward>
-        <item material="golden apple" amount="1"/>
+        <item material="wood" damage="1" amount="16"/>
+        <item material="stained glass" team-color="true" amount="16"/>
     </kill-reward>
 </kill-rewards>
 <renewables>
-    <renewable interval="60s" grow="false" region="spawn-protection" renew-filter="iron-block"/>
+    <renewable interval="30s" grow="false" region="spawn-protection" renew-filter="iron-block"/>
 </renewables>
 <toolrepair>
     <tool>iron sword</tool>
