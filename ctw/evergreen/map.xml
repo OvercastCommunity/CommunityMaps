@@ -1,0 +1,1014 @@
+<map proto="1.5.1" max-server-version="1.8.9"> <!-- not tested above than 1.8 -->
+<name>Evergreen</name>
+<version>1.0</version>
+<objective>Capture the enemy team's wool, and if you're free, you might find something!</objective>
+<created>2026-12-28</created>
+<phase>staging</phase>
+<constants>
+    <constant id="water-lane-mode-after">20m</constant>
+</constants>
+<include id="gapple-kill-reward"/>
+<authors>
+    <author uuid="84d0f14a-1aae-447f-838c-8ac742667d67"/> <!-- limefox3054 -->
+</authors>
+<contributors>
+    <contributor uuid="2ca8072f-74be-4798-85b8-bbce03aa91af" contribution="Inspired by Ingwaz"/> <!-- Tywnis -->
+    <contributor uuid="b03360db-b8cd-49de-8ba1-b7920c2238a9" contribution="Inspired by Trail Mix"/> <!-- Obelistics -->
+    <contributor uuid="1af9f952-e33e-42a5-8e1e-296757747fdc" contribution="Special Thanks"/> <!-- Alphaboy98yt -->
+</contributors>
+<teams>
+    <team id="blue-team" color="blue" max="5">Blue</team>
+    <team id="red-team" color="dark red" max="5">Red</team>
+</teams>
+<kits>
+    <!-- seperate for make emerald itemkeep -->
+    <kit id="remove-itemkeep">
+        <action>
+            <replace-item ignore-durability="false" ignore-metadata="true">
+                <find damage="2" material="wood"/>
+                <replace material="air"/>
+            </replace-item>
+            <replace-item ignore-metadata="true">
+                <find material="glass"/>
+                <replace material="air"/>
+            </replace-item>
+            <replace-item ignore-durability="false" ignore-metadata="true">
+                <find material="golden apple"/>
+                <replace material="air"/>
+            </replace-item>
+            <replace-item ignore-durability="false" ignore-metadata="true">
+                <find damage="5" material="wool"/>
+                <replace material="air"/>
+            </replace-item>
+        </action>
+    </kit>
+    <kit id="spawn-kit" parents="remove-itemkeep">
+        <item slot="0" unbreakable="true" material="stone sword"/>
+        <item slot="1" unbreakable="true" enchantment="infinity" material="bow"/>
+        <item slot="2" unbreakable="true" material="iron pickaxe"/>
+        <item slot="3" unbreakable="true" material="iron axe"/>
+        <item slot="4" amount="16" damage="2" material="wood"/>
+        <item slot="5" amount="8" material="glass"/>
+        <item slot="8" material="golden apple"/>
+        <item slot="28" material="arrow"/>
+        <item slot="29" unbreakable="true" material="shears"/>
+        <item slot="30" unbreakable="true" material="stone spade"/>
+        <helmet unbreakable="true" team-color="true" material="leather helmet"/>
+        <chestplate unbreakable="true" team-color="true" material="leather chestplate"/>
+        <leggings unbreakable="true" enchantment="projectile protection" material="chainmail leggings"/>
+        <boots unbreakable="true" team-color="true" material="leather boots"/>
+        <effect duration="3s" amplifier="5">damage resistance</effect>
+    </kit>
+    <!-- island kits -->
+    <kit id="set-island-fall-variable-kit" filter="island_fall_variable=0">
+        <action scope="player">
+            <set var="island_fall_variable" value="1"/>
+        </action>
+    </kit>
+    <kit id="reset-island-fall-variable-kit" filter="island_fall_variable=1">
+        <action scope="player">
+            <set var="island_fall_variable" value="0"/>
+        </action>
+    </kit>
+    <kit id="fire-resistance-kit" force="true">
+        <effect>fire resistance</effect>
+    </kit>
+    <!-- parkour kits -->
+    <kit id="set-player-parkour-phase-kit" filter="player_parkour_phase=0">
+        <action scope="player">
+            <set var="player_parkour_phase" value="1"/>
+            <message text="you've been challenged to the mini parkour!"/>
+            <sound key="random.levelup"/>
+            <replace-item ignore-metadata="true">
+                <find material="boat"/>
+                <replace material="air"/>
+            </replace-item>
+            <replace-item ignore-metadata="true">
+                <find material="minecart"/>
+                <replace material="air"/>
+            </replace-item>
+        </action>
+    </kit>
+    <kit id="reset-player-parkour-phase-kit" filter="player_parkour_phase=1">
+        <action scope="player">
+            <set var="player_parkour_phase" value="0"/>
+        </action>
+    </kit>
+    <kit id="set-player-parkour-prot-kit" filter="player_parkour_prot=0">
+        <action scope="player">
+            <set var="player_parkour_prot" value="1"/>
+        </action>
+    </kit>
+    <kit id="reset-player-parkour-prot-kit" filter="player_parkour_prot=1">
+        <action scope="player">
+            <set var="player_parkour_prot" value="0"/>
+        </action>
+    </kit>
+    <kit id="set-player-parkour-completed-kit" filter="all(player_parkour_phase=1,player_parkour_completed=0)" deduct-items="false">
+        <item amount="10" material="emerald"/>
+        <action scope="player">
+            <set var="player_parkour_phase" value="0"/>
+            <set var="player_parkour_completed" value="1"/>
+            <message text="you cleared the mini parkour!"/>
+            <sound key="${entity.firework_rocket.launch}" volume="1" pitch="1"/>
+        </action>
+    </kit>
+    <kit id="repeat-player-parkour-completed-kit" filter="all(player_parkour_phase=1,player_parkour_completed=1)" deduct-items="false">
+        <item amount="3" material="emerald"/>
+        <action scope="player">
+            <set var="player_parkour_phase" value="0"/>
+            <message text="you cleared the mini parkour again!"/>
+            <sound key="${entity.firework_rocket.twinkle}" volume="1" pitch="1"/>
+        </action>
+    </kit>
+    <!-- give & lend island kits -->
+    <give kit="set-island-fall-variable-kit" filter="all(alive,islands)"/>
+    <give kit="reset-island-fall-variable-kit" filter="any(all(alive,grounded),dead)"/>
+    <lend kit="fire-resistance-kit" filter="all(alive,islands)"/>
+    <!-- give parkour kits -->
+    <give kit="set-player-parkour-phase-kit" filter="all(alive,parkour-trigger)"/>
+    <give kit="reset-player-parkour-phase-kit" filter="any(all(alive,not(parkour-phase-area)),dead)"/>
+    <give kit="set-player-parkour-prot-kit" filter="all(alive,parkour-trigger)"/>
+    <give kit="reset-player-parkour-prot-kit" filter="any(all(alive,any(islands,buildable-area)),dead)"/>
+    <give kit="set-player-parkour-completed-kit" filter="all(alive,lime-wool-rooms)"/>
+    <give kit="repeat-player-parkour-completed-kit" filter="all(alive,lime-wool-rooms)"/>
+</kits>
+<spawns>
+    <spawn team="blue-team" kit="spawn-kit">
+        <region yaw="-90">
+            <point>-51.5,2,-17.5</point>
+        </region>
+    </spawn>
+    <spawn team="red-team" kit="spawn-kit">
+        <region yaw="90">
+            <point>52.5,2,18.5</point>
+        </region>
+    </spawn>
+    <default>
+        <region yaw="90">
+            <point>50,21.5,-14</point>
+        </region>
+        <region yaw="-90">
+            <point>-49,21.5,15</point>
+        </region>
+    </default>
+</spawns>
+<variables>
+    <!-- default gameplay variables -->
+    <variable id="water_lane_mode" scope="match"/>
+    <variable id="orange_wool_pickd_up" scope="player"/>
+    <variable id="cyan_wool_pickd_up" scope="player"/>
+    <!-- hidden gameplay variables -->
+    <variable id="island_fall_variable" scope="player"/>
+    <variable id="place_parkour_structure" scope="match"/>
+    <variable id="player_parkour_phase" scope="player"/>
+    <variable id="player_parkour_prot" scope="player"/>
+    <variable id="player_parkour_completed" scope="player"/>
+    <variable id="show_blue_team_lime_wool" scope="match"/>
+    <variable id="show_red_team_lime_wool" scope="match"/>
+</variables>
+<filters>
+    <all id="not-materials-cause-world"> <!-- should be used with deny inline filters -->
+        <not>
+            <any>
+                <!-- prevent block destruction caused by water flow -->
+                <material>water</material>
+                <material>stationary water</material>
+                <!-- maintain original block behavior -->
+                <material>sand</material>
+                <material>gravel</material>
+            </any>
+        </not>
+        <cause>world</cause>
+    </all>
+    <blocks id="wool-room-blocks" region="default-wool-rooms">
+        <any>
+            <material>air</material>
+            <material>web</material>
+            <material>stained glass</material>
+        </any>
+    </blocks>
+    <!-- adjustment for the faster breaking of leaves than cobwebs -->
+    <all id="blue-wool-room-blocks"> <!-- should be used with deny inline filters -->
+        <variable var="orange_wool_pickd_up">0</variable>
+        <not>
+            <filter id="wool-room-blocks"/>
+        </not>
+    </all>
+    <all id="red-wool-room-blocks"> <!-- should be used with deny inline filters -->
+        <variable var="cyan_wool_pickd_up">0</variable>
+        <not>
+            <filter id="wool-room-blocks"/>
+        </not>
+    </all>
+    <blocks id="wool-room-chests" region="wool-rooms" filter="chest"/>
+    <all id="only-iron-renew">
+        <material id="only-iron">iron block</material>
+        <cause>world</cause>
+    </all>
+    <all id="only-island-renew">
+        <any>
+            <!-- make cobblestone renewable -->
+            <material id="only-cobblestone">cobblestone</material>
+            <material>stationary lava</material>
+            <!-- make it easier to enter the island -->
+            <all>
+                <material>vine</material>
+                <time>3m</time>
+            </all>
+        </any>
+        <any> <!-- only island renew region -->
+            <cuboid min="22,1,-19" max="20,3,-21"/>
+            <cuboid min="-21,1,20" max="-19,3,22"/>
+            <block>22,3,-22</block>
+            <block>-22,3,22</block>
+        </any>
+        <cause>world</cause>
+    </all>
+    <material id="air">air</material>
+    <material id="chest">chest</material>
+    <material id="spawner">mob spawner</material>
+    <material id="gold-plate">gold plate</material>
+    <material id="stone-button">stone button</material>
+    <material id="wood-button">wood button</material>
+    <any id="wr-redstones">
+        <material>redstone wire</material>
+        <material>redstone torch on</material>
+    </any>
+    <material id="only-gravel">gravel</material>
+    <carrying id="carrying-orange-wool" ignore-durability="false" ignore-metadata="true">
+        <item damage="1" material="wool"/>
+    </carrying>
+    <carrying id="carrying-lime-wool" ignore-durability="false" ignore-metadata="true">
+        <item damage="5" material="wool"/>
+    </carrying>
+    <carrying id="carrying-cyan-wool" ignore-durability="false" ignore-metadata="true">
+        <item damage="9" material="wool"/>
+    </carrying>
+    <!-- lime wool touched -->
+    <touched id="blue-team-lime-wool-touched">blue-team-lime-wool</touched>
+    <touched id="red-team-lime-wool-touched">red-team-lime-wool</touched>
+    <all id="all-lime-wool-completed">
+        <!-- lime wool completed -->
+        <completed id="blue-team-lime-wool-completed">blue-team-lime-wool</completed>
+        <completed id="red-team-lime-wool-completed">red-team-lime-wool</completed>
+    </all>
+</filters>
+<actions>
+    <!-- default gameplay actions -->
+    <action id="activate-water-lane-mode" scope="match" expose="true">
+        <fill region="water-lanes" material="stationary water" filter="any(air,stone-button)"/> <!-- place water lanes -->
+        <fill region="some-wall-buttons" material="air" filter="any(stone-button,wood-button)"/> <!-- remove bedrock & obsidian wall buttons -->
+    </action>
+    <action id="orange-wool-pickd-up-action" scope="player">
+        <set var="orange_wool_pickd_up" value="1"/>
+    </action>
+    <action id="cyan-wool-pickd-up-action" scope="player">
+        <set var="cyan_wool_pickd_up" value="1"/>
+    </action>
+    <!-- hidden gameplaly actions -->
+    <action id="activate-place-parkour-structure" scope="player" expose="true">
+        <switch-scope outer="player" inner="match">
+            <set var="place_parkour_structure" value="1"/>
+        </switch-scope>
+    </action>
+    <action id="show-blue-team-lime_wool-action" scope="team">
+        <switch-scope outer="team" inner="match">
+            <set var="show_blue_team_lime_wool" value="1"/>
+        </switch-scope>
+    </action>
+    <action id="show-red-team-lime_wool-action" scope="team">
+        <switch-scope outer="team" inner="match">
+            <set var="show_red_team_lime_wool" value="1"/>
+        </switch-scope>
+    </action>
+    <action id="open-lime-wool-capture-reward" scope="match" expose="true"> <!-- debug -->
+        <fill region="hidden-spawn-entrances" material="air"/>
+    </action>
+    <action id="open-blue-team-lime-wool-capture-reward" scope="match">
+        <fill region="blue-hidden-spawn-entrances" material="air"/>
+    </action>
+    <action id="open-red-team-lime-wool-capture-reward" scope="match">
+        <fill region="red-hidden-spawn-entrances" material="air"/>
+    </action>
+    <trigger scope="match" filter="water_lane_mode=1" action="activate-water-lane-mode"/>
+    <trigger scope="player" filter="all(blue-team,carrying-orange-wool)" action="orange-wool-pickd-up-action"/>
+    <trigger scope="player" filter="all(red-team,carrying-cyan-wool)" action="cyan-wool-pickd-up-action"/>
+    <trigger scope="player" filter="parkour-trigger" action="activate-place-parkour-structure"/>
+    <trigger scope="team" filter="blue-team-lime-wool-touched" action="show-blue-team-lime_wool-action"/>
+    <trigger scope="team" filter="red-team-lime-wool-touched" action="show-red-team-lime_wool-action"/>
+    <trigger scope="match" filter="blue-team-lime-wool-completed" action="open-blue-team-lime-wool-capture-reward"/>
+    <trigger scope="match" filter="red-team-lime-wool-completed" action="open-red-team-lime-wool-capture-reward"/>
+</actions>
+<regions>
+    <union id="spawns">
+        <rectangle id="blue-spawn" min="-55,-22" max="-40,-13"/>
+        <rectangle id="red-spawn" min="56,23" max="41,14"/>
+    </union>
+    <!-- team dropoffs -->
+    <point id="blue-dropoff">-42.5,2,-17.5</point>
+    <point id="red-dropoff">43.5,2,18.5</point>
+    <union id="wool-rooms">
+        <union id="default-wool-rooms">
+            <cuboid id="orange-wool-room" min="14,0,56" max="23,23,47"/> <!-- blue capture, red defend -->
+            <cuboid id="cyan-wool-room" min="-13,0,-55" max="-22,23,-46"/> <!-- red capture, blue defend -->
+        </union>
+        <union id="lime-wool-rooms"> <!-- hidden wool room, not part of the victory conditions -->
+            <cuboid id="east-lime-wool-room" min="56,14,-4" max="40,33,-21"/>
+            <cuboid id="west-lime-wool-room" min="-55,14,5" max="-39,33,22"/>
+        </union>
+    </union>
+    <negative id="void-area">
+        <union>
+            <union id="buildable-area">
+                <!-- blue side -->
+                <rectangle min="-55,-22" max="5,-13"/>
+                <rectangle min="-13,-55" max="-22,5"/>
+                <!-- middle -->
+                <complement>
+                    <rectangle min="-4,-22" max="23,5"/>
+                    <half origin="6,0,-21.5" normal="1,0,-1"/>
+                </complement>
+                <complement>
+                    <rectangle min="5,23" max="-22,-4"/>
+                    <half origin="-5,0,22.5" normal="-1,0,1"/>
+                </complement>
+                <block>14,13,-14</block>
+                <block>-14,13,14</block>
+                <!-- red side -->
+                <rectangle min="56,23" max="-4,14"/>
+                <rectangle min="14,56" max="23,-4"/>
+            </union>
+            <union id="parkour-phase-area">
+                <union id="islands">
+                    <cuboid min="29,0,-19" max="20,14,-28"/> <!-- east -->
+                    <cuboid min="-28,0,20" max="-19,14,29"/> <!-- west -->
+                </union>
+                <union id="parkour-area">
+                    <!-- east parkour -->
+                    <cuboid min="20,10,-25" max="11,23,-28"/>
+                    <cuboid min="32,10,-28" max="10,23,-42"/>
+                    <cuboid min="32,17,-10" max="17,26,-28"/>
+                    <cuboid min="40,7,-10" max="27,33,-15"/>
+                    <!-- west parkour -->
+                    <cuboid min="-19,10,26" max="-10,23,29"/>
+                    <cuboid min="-31,10,29" max="-9,23,43"/>
+                    <cuboid min="-31,17,11" max="-16,26,29"/>
+                    <cuboid min="-39,7,11" max="-26,33,16"/>
+                </union>
+                <region id="lime-wool-rooms"/>
+            </union>
+        </union>
+    </negative>
+    <cuboid id="gapple-spawner-prot" min="0,5,0" size="1,2,1"/>
+    <union id="spawn-wood-chests">
+        <block>-51,3,-21</block>
+        <block>51,3,21</block>
+    </union>
+    <union id="spawn-glass-chests">
+        <block>-51,3,-15</block>
+        <block>51,3,15</block>
+    </union>
+    <union id="island-chests">
+        <block>25,4,-22</block>
+        <block>-25,4,22</block>
+    </union>
+    <union id="water-lanes">
+        <!-- orange wool room lane -->
+        <complement>
+            <cuboid min="14,0,32" max="-4,1,23"/>
+            <half origin="12,0,31.5" normal="-1,0,2"/>
+         </complement>
+        <complement>
+            <cuboid min="-22,0,5" max="-31,1,-13"/>
+            <half origin="-23,0,4" normal="-2,0,1"/>
+         </complement>
+        <!-- cyan wool room lane -->
+        <complement>
+            <cuboid min="-13,0,-31" max="5,1,-22"/>
+            <half origin="-11,0,-30.5" normal="1,0,-2"/>
+         </complement>
+        <complement>
+            <cuboid min="23,0,-4" max="32,1,14"/>
+            <half origin="24,0,-3" normal="2,0,-1"/>
+         </complement>
+    </union>
+    <resize id="water-lanes-resized" min="0,0,0" max="0,255,0" region="water-lanes"/>
+    <union id="some-wall-buttons">
+        <cuboid min="10,1,24" max="9,4,23"/>
+        <cuboid min="-22,1,-8" max="-23,4,-9"/>
+        <cuboid min="-9,1,-23" max="-8,4,-22"/>
+        <cuboid min="23,1,9" max="24,4,10"/>
+    </union>
+    <union id="deny-button-physics-region">
+        <block>-23,4,-33</block>
+        <block>-13,4,-33</block>
+        <block>23,4,33</block>
+        <block>13,4,33</block>
+    </union>
+    <union id="parkour-trigger">
+        <block>22,10,-26</block>
+        <block>-22,10,26</block>
+    </union>
+    <union id="hidden-spawn-entrances">
+        <union id="blue-hidden-spawn-entrances">
+            <block>-53,2,-20</block>
+            <block>-53,2,-16</block>
+            <cuboid min="-48,2,-18" max="-46,4,-17"/>
+        </union>
+        <union id="red-hidden-spawn-entrances">
+            <block>53,2,20</block>
+            <block>53,2,16</block>
+            <cuboid min="49,2,19" max="47,4,18"/>
+        </union>
+    </union>
+    <block id="blue-team-lime-wool-monument-behind">-40,3,-18</block>
+    <block id="red-team-lime-wool-monument-behind">40,3,18</block>
+    <!-- lime wool spawn points -->
+    <point id="east-lime-wool-spawn">48,16.2,-12.5</point>
+    <point id="west-lime-wool-spawn">-47,16.2,13.5</point>
+    <!-- portal regions -->
+    <cuboid id="blue-to-east-island-portal-region" min="-54,2,-15" max="-53,4,-14"/>
+    <cuboid id="blue-to-west-island-portal-region" min="-54,2,-21" max="-53,4,-20"/>
+    <cuboid id="red-to-east-island-portal-region" min="55,2,16" max="54,4,15"/>
+    <cuboid id="red-to-west-island-portal-region" min="55,2,22" max="54,4,21"/>
+    <cuboid id="east-island-to-spawn-portal-region" min="27,5,-21" max="26,7,-22"/>
+    <cuboid id="west-island-to-spawn-portal-region" min="-26,5,22" max="-25,7,23"/>
+    <cuboid id="east-lime-wr-to-spawn-portal-region" min="44,17,-21" max="43,19,-20"/>
+    <cuboid id="west-lime-wr-to-spawn-portal-region" min="-43,17,22" max="-42,19,21"/>
+    <!-- applicators -->
+    <apply use="blue-team" region="orange-wool-room"/>
+    <apply use="red-team" region="cyan-wool-room"/>
+    <apply use="never" region="parkour-area"/>
+    <apply enter="blue-team" region="blue-spawn" message="You may not enter the enemy team's spawn!"/>
+    <apply enter="red-team" region="red-spawn" message="You may not enter the enemy team's spawn!"/>
+    <apply enter="blue-team" region="orange-wool-room" message="You may not enter your team's own wool room!"/>
+    <apply enter="red-team" region="cyan-wool-room" message="You may not enter your team's own wool room!"/>
+    <apply block-place="only-iron-renew" block-break="only-iron" region="spawns" message="You may only break iron blocks in the spawn!"/>
+    <apply block="blue-team-lime-wool-completed" region="blue-team-lime-wool-monument-behind" message="You may not modify this block for now!"/> <!-- You may not break this block until blue team's lime wool captured! -->
+    <apply block="red-team-lime-wool-completed" region="red-team-lime-wool-monument-behind" message="You may not modify this block for now!"/> <!-- You may not break this block until red team's lime wool captured! -->
+    <apply block="deny(not-materials-cause-world)" region="default-wool-rooms"/>
+    <apply block="deny(red-team)" region="orange-wool-room" message="You may not modify your team's own wool room!"/>
+    <apply block="deny(blue-team)" region="cyan-wool-room" message="You may not modify your team's own wool room!"/>
+    <apply block="deny(wool-room-chests)" region="wool-rooms" message="You may not modify the wool room cheats!"/>
+    <apply block="deny(blue-wool-room-blocks)" region="orange-wool-room" message="You may not modify the wool room for now!"/> <!-- You may not modify the wool room until pick up the orange wool! -->
+    <apply block="deny(red-wool-room-blocks)" region="cyan-wool-room" message="You may not modify the wool room for now!"/> <!-- You may not modify the wool room until pick up the cyan wool! -->
+    <apply block-break="deny(all(any(spawner,gold-plate),not(all-lime-wool-completed)))" region="gapple-spawner-prot" message="You may not break this spawner for now!"/>
+    <apply block="never" region="lime-wool-rooms" message="You may not modify lime wool rooms!"/>
+    <apply block-place="only-island-renew" block-break="only-cobblestone" region="islands" message="You may only break cobblestone in the sky block area!"/>
+    <apply block="never" region="parkour-area" message="You may not modify the void area!"/>
+    <apply block-place="water_lane_mode=1" block-break="not(all(water_lane_mode=0,stone-button))" region="water-lanes-resized" message="You may not modify the void area!"/>
+    <apply block-place="deny(void-area)" block-break="deny(all(void-area,stone-button))" region="void-area" message="You may not modify the void area!"/>
+    <apply block-physics="deny(wood-button)" region="deny-button-physics-region"/>
+</regions>
+<structures>
+    <structure id="parkour-structure" region="parkour-area"/>
+    <dynamic structure="parkour-structure" update="false">
+        <trigger>
+            <after duration="0.1s">
+                <filter id="place_parkour_structure=1"/>
+            </after>
+        </trigger>
+    </dynamic>
+</structures>
+<wools craftable="false">
+    <wool team="blue-team" color="orange" location="18.5,3,51.5">
+        <monument>
+            <block>-54,3,-18</block>
+        </monument>
+    </wool>
+    <wool team="red-team" color="cyan" location="-17.5,3,-50.5">
+        <monument>
+            <block>54,3,18</block>
+        </monument>
+    </wool>
+    <wool id="blue-team-lime-wool" required="false" team="blue-team" color="lime" show-waypoint="false" scoreboard-filter="show_blue_team_lime_wool=1" location="0.5,16.2,0.5"> <!-- actual locations: 48,16.2,-12.5 & -47,16.2,13.5 -->
+        <monument>
+            <block>-41,3,-18</block>
+        </monument>
+    </wool>
+    <wool id="red-team-lime-wool" required="false" team="red-team" color="lime" show-waypoint="false" scoreboard-filter="show_red_team_lime_wool=1" location="0.5,16.2,0.5"> <!-- actual locations: 48,16.2,-12.5 & -47,16.2,13.5 -->
+        <monument>
+            <block>41,3,18</block>
+        </monument>
+    </wool>
+</wools>
+<spawners>
+    <spawner spawn-region="east-lime-wool-spawn" player-region="east-lime-wool-room" delay="3s" max-entities="4">
+        <item damage="5" material="wool"/>
+    </spawner>
+    <spawner spawn-region="west-lime-wool-spawn" player-region="west-lime-wool-room" delay="3s" max-entities="4">
+        <item damage="5" material="wool"/>
+    </spawner>
+</spawners>
+<modes>
+    <mode name="`aDiagonal `bwater lanes `3added" action="water_lane_mode:=1" after="${water-lane-mode-after}" show-before="1m"/>
+</modes>
+<shopkeepers>
+    <shopkeepers name="`2`lHidden Shop" shop="hidden-shop"> <!-- intend: villager profession set 0 -->
+        <!-- blue side-->
+        <shopkeeper>-42.5,2,-20.5</shopkeeper>
+        <shopkeeper yaw="180">-42.5,2,-14.5</shopkeeper>
+        <!-- red side -->
+        <shopkeeper yaw="180">43.5,2,21.5</shopkeeper>
+        <shopkeeper>43.5,2,15.5</shopkeeper>
+    </shopkeepers>
+</shopkeepers>
+<shops>
+    <shop id="hidden-shop" name="`2`lHidden Shop">
+        <category id="blocks" name="`aBlocks" material="grass">
+            <!-- cost: 2 emeralds -->
+            <item material="stone" amount="16" price="2" currency="emerald"/>
+            <item material="stone" amount="16" damage="1" price="2" currency="emerald"/> <!-- granite -->
+            <item material="stone" amount="16" damage="3" price="2" currency="emerald"/> <!-- diorite -->
+            <item material="stone" amount="16" damage="5" price="2" currency="emerald"/> <!-- andesite -->
+            <item material="dirt" amount="16" price="2" currency="emerald"/>
+            <item material="netherrack" amount="16" price="2" currency="emerald"/>
+            <!-- cost: 4 emeralds -->
+            <item material="sand" amount="16" price="4" currency="emerald"/>
+            <item material="sand" amount="16" damage="1" price="4" currency="emerald"/> <!-- red sand -->
+            <item material="gravel" amount="16" price="4" currency="emerald"/>
+            <item material="grass" amount="16" price="4" currency="emerald"/>
+            <item material="wool" amount="16" price="4" currency="emerald"/>
+            <item material="clay" amount="16" price="4" currency="emerald"/>
+            <!-- cost: 8 emeralds -->
+            <item material="mycel" amount="16" price="8" currency="emerald"/> <!-- mycelium -->
+            <item material="dirt" amount="16" damage="2" price="8" currency="emerald"/> <!-- podzol -->
+            <item material="snow block" amount="16" price="8" currency="emerald"/>
+            <item material="packed ice" amount="16" price="8" currency="emerald"/>
+            <item material="soul sand" amount="16" price="8" currency="emerald"/>
+            <item material="ender stone" amount="16" price="8" currency="emerald"/>
+        </category>
+        <category id="materials" name="`aMaterials" material="gold ingot">
+            <!-- cost: 4 emeralds -->
+            <item material="quartz" amount="64" price="4" currency="emerald"/>
+            <item material="prismarine shard" amount="64" price="4" currency="emerald"/>
+            <item material="gold ingot" amount="32" price="4" currency="emerald"/>
+            <item material="redstone" amount="32" price="4" currency="emerald"/>
+            <item material="coal" amount="32" price="4" currency="emerald"/>
+            <item material="glowstone dust" amount="32" price="4" currency="emerald"/>
+            <item material="prismarine crystals" amount="32" price="4" currency="emerald"/>
+            <item material="water lily" amount="4" price="4" currency="emerald"/>
+            <item material="ink sack" amount="4" price="4" currency="emerald"/> <!-- black dye -->
+            <item material="bone" amount="4" price="4" currency="emerald"/>
+            <!-- cost: 8 emeralds -->
+            <item material="slime ball" amount="4" price="8" currency="emerald"/>
+            <item material="sulphur" amount="4" price="8" currency="emerald"/>
+            <item material="web" amount="4" price="8" currency="emerald"/> <!-- spider web -->
+            <item material="blaze rod" amount="4" price="8" currency="emerald"/>
+            <item material="nether stalk" amount="4" price="8" currency="emerald"/>
+            <item material="ink sack" amount="4" damage="1" price="8" currency="emerald"/> <!-- red dye -->
+            <item material="ink sack" amount="4" damage="4" price="8" currency="emerald"/> <!-- lapis lazuli -->
+            <item material="saddle" price="8" currency="emerald"/>
+            <item material="name tag" price="8" currency="emerald"/>
+            <item material="jukebox" price="8" currency="emerald"/>
+        </category>
+        <category id="tools" name="`aTools" material="iron pickaxe">
+            <item unbreakable="true" material="iron pickaxe"/>
+            <item unbreakable="true" material="iron axe"/>
+            <item unbreakable="true" material="iron spade" price="1" currency="iron ingot"/>
+            <item unbreakable="true" material="iron hoe" price="2" currency="iron ingot"/>
+            <item unbreakable="true" material="shears"/>
+            <item unbreakable="true" enchantment="lure:3" material="fishing rod" price="2" currency="string"/>
+        </category>
+        <category id="enchanted books" name="`aEnchanted Books" material="enchanted book">
+            <!-- cost: 10 emeralds -->
+            <item stored-enchantment="fortune:3" material="enchanted book" name="`eFortune III" price="10" currency="emerald"/>
+            <item stored-enchantment="looting:3" material="enchanted book" name="`eLooting III" price="10" currency="emerald"/>
+            <item stored-enchantment="silk touch" material="enchanted book" name="`eSilk Touch I" price="10" currency="emerald"/>
+        </category>
+    </shop>
+</shops>
+<renewables>
+    <renewable region="spawns" renew-filter="only-iron" rate="2.5"/>
+</renewables>
+<lootables>
+    <loot id="spawn-wood-loot">
+        <item amount="16" damage="2" material="wood"/>
+    </loot>
+    <loot id="spawn-glass-loot">
+        <item amount="8" material="glass"/>
+    </loot>
+    <loot id="island-materials-loot">
+        <any count="3">
+            <!-- drop chance: 65.2% -->
+            <option weight="3">
+                <item amount="2" material="string"/>
+            </option>
+            <!-- drop chance: 21.7% -->
+            <option weight="1">
+                <item amount="2" material="seeds"/>
+            </option>
+            <option weight="1">
+                <item amount="2" material="carrot"/>
+            </option>
+            <option weight="1">
+                <item amount="2" material="potato"/>
+            </option>
+            <option weight="1">
+                <item amount="2" material="pumpkin seeds"/>
+            </option>
+            <option weight="1">
+                <item amount="2" material="melon seeds"/>
+            </option>
+            <option weight="1">
+                <item material="sapling"/> <!-- oak sapling -->
+            </option>
+            <option weight="1">
+                <item damage="1" material="sapling"/> <!-- spruce sapling -->
+            </option>
+            <option weight="1">
+                <item damage="2" material="sapling"/> <!-- birch sapling -->
+            </option>
+            <option weight="1">
+                <item damage="3" material="sapling"/> <!-- jungle sapling -->
+            </option>
+            <option weight="1">
+                <item damage="4" material="sapling"/> <!-- acacia sapling -->
+            </option>
+            <option weight="1">
+                <item damage="5" material="sapling"/> <!-- dark oak sapling -->
+            </option>
+            <!-- drop chance: 10.9% -->
+            <option weight="0.5">
+                <item amount="2" material="cactus"/>
+            </option>
+            <option weight="0.5">
+                <item amount="2" material="sugar cane"/>
+            </option>
+            <option weight="0.5">
+                <item amount="2" material="vine"/>
+            </option>
+            <option weight="0.5">
+                <item amount="2" material="nether stalk"/>
+            </option>
+            <option weight="0.5">
+                <item amount="2" damage="3" material="ink sack"/> <!-- cocoa bean -->
+            </option>
+            <option weight="0.5">
+                <item damage="90" material="monster egg"/> <!-- spawn pig -->
+            </option>
+            <option weight="0.5">
+                <item damage="91" material="monster egg"/> <!-- spawn sheep -->
+            </option>
+            <option weight="0.5">
+                <item damage="92" material="monster egg"/> <!-- spawn cow -->
+            </option>
+            <option weight="0.5">
+                <item damage="93" material="monster egg"/> <!-- spawn chicken -->
+            </option>
+            <option weight="0.5">
+                <item damage="101" material="monster egg"/> <!-- spawn rabbit -->
+            </option>
+            <!-- drop chance: 2.2% -->
+            <option weight="0.1">
+                <item damage="95" material="monster egg"/> <!-- spawn wolf -->
+            </option>
+            <option weight="0.1">
+                <item damage="98" material="monster egg"/> <!-- spawn ocelot -->
+            </option>
+            <option weight="0.1">
+                <item damage="65" material="monster egg"/> <!-- spawn bat -->
+            </option>
+            <option weight="0.1">
+                <item damage="94" material="monster egg"/> <!-- spawn squid -->
+            </option>
+            <option weight="0.1">
+                <item damage="96" material="monster egg"/> <!-- spawn mooshroom -->
+            </option>
+            <option weight="0.1">
+                <item damage="100" material="monster egg"/> <!-- spawn horse -->
+            </option>
+            <option weight="0.1">
+                <!-- horse armor -->
+                <any count="1">
+                    <option weight="0.5">
+                        <item material="iron barding"/>
+                    </option>
+                    <option weight="0.3">
+                        <item material="gold barding"/>
+                    </option>
+                    <option weight="0.2">
+                        <item material="diamond barding"/>
+                    </option>
+                </any>
+            </option>
+            <option weight="0.1">
+                <item amount="2" material="bone"/>
+            </option>
+            <option weight="0.1">
+                <item material="dead bush"/>
+            </option>
+            <option weight="0.1">
+                <item damage="2" material="long grass"/> <!-- fern -->
+            </option>
+            <option weight="0.1">
+                <item amount="2" material="brown mushroom"/>
+            </option>
+            <option weight="0.1">
+                <item amount="2" material="red mushroom"/>
+            </option>
+            <option weight="0.1">
+                <item material="ghast tear"/>
+            </option>
+            <option weight="0.1">
+                <item material="magma cream"/>
+            </option>
+            <option weight="0.1">
+                <!-- music disc -->
+                <any count="1">
+                    <option weight="0.9434">
+                        <any count="1">
+                            <item material="green record"/> <!-- cat -->
+                            <item material="record 3"/> <!-- blocks -->
+                            <item material="record 4"/> <!-- chirp -->
+                            <item material="record 5"/> <!-- far -->
+                            <item material="record 6"/> <!-- mall -->
+                            <item material="record 7"/> <!-- mellohi -->
+                            <item material="record 8"/> <!-- stal -->
+                            <item material="record 9"/> <!-- strad -->
+                            <item material="record 10"/> <!-- ward -->
+                            <item material="record 12"/> <!-- wait -->
+                        </any>
+                    </option>
+                    <option weight="0.0472">
+                        <item material="gold record"/> <!-- 13 -->
+                    </option>
+                    <option weight="0.0094">
+                        <item material="record 11"/> <!-- 11 -->
+                    </option>
+                </any>
+            </option>
+            <option weight="0.1">
+                <any count="1">
+                    <option weight="0.9009">
+                        <item material="emerald"/>
+                    </option>
+                    <option weight="0.09009">
+                        <item amount="3" material="emerald"/>
+                    </option>
+                    <option weight="0.00901">
+                        <item amount="10" material="emerald"/>
+                    </option>
+                </any>
+            </option>
+        </any>
+    </loot>
+    <fill loot="spawn-wood-loot" filter="spawn-wood-chests" refill-interval="30s" refill-clear="false"/>
+    <fill loot="spawn-glass-loot" filter="spawn-glass-chests" refill-interval="30s" refill-clear="false"/>
+    <fill loot="island-materials-loot" filter="island-chests" refill-trigger="match-started" refill-interval="30s" refill-clear="false"/>
+</lootables>
+<portals>
+    <!-- spawn to island portals -->
+    <portal id="blue-to-east-island-portal" region="blue-to-east-island-portal-region" filter="blue-team-lime-wool-completed" x="@21.5" y="@4" z="@-20.5" yaw="@-135"/>
+    <portal id="blue-to-west-island-portal" region="blue-to-west-island-portal-region" filter="blue-team-lime-wool-completed" x="@-20.5" y="@4" z="@21.5" yaw="@45"/>
+    <portal id="red-to-west-island-portal" region="red-to-west-island-portal-region" filter="red-team-lime-wool-completed" x="@21.5" y="@4" z="@-20.5" yaw="@-135"/>
+    <portal id="red-to-east-island-portal" region="red-to-east-island-portal-region" filter="red-team-lime-wool-completed" x="@-20.5" y="@4" z="@21.5" yaw="@45"/>
+    <!-- island to spawn portals -->
+    <portal id="east-island-to-blue-portal" region="east-island-to-spawn-portal-region" filter="blue-team" x="@-52.5" y="@2" z="@-15.5" yaw="@-101.25">
+        <action scope="player">
+            <set var="player_parkour_phase" value="0"/>
+            <set var="player_parkour_prot" value="0"/>
+        </action>
+    </portal>
+    <portal id="west-island-to-blue-portal" region="west-island-to-spawn-portal-region" filter="blue-team" x="@-52.5" y="@2" z="@-19.5" yaw="@-78.25">
+        <action scope="player">
+            <set var="player_parkour_phase" value="0"/>
+            <set var="player_parkour_prot" value="0"/>
+        </action>
+    </portal>
+    <portal id="west-island-to-red-portal" region="west-island-to-spawn-portal-region" filter="red-team" x="@53.5" y="@2" z="@16.5" yaw="@78.25">
+        <action scope="player">
+            <set var="player_parkour_phase" value="0"/>
+            <set var="player_parkour_prot" value="0"/>
+        </action>
+    </portal>
+    <portal id="east-island-to-red-portal" region="east-island-to-spawn-portal-region" filter="red-team" x="@53.5" y="@2" z="@20.5" yaw="@101.25">
+        <action scope="player">
+            <set var="player_parkour_phase" value="0"/>
+            <set var="player_parkour_prot" value="0"/>
+        </action>
+    </portal>
+    <!-- lime wool room to spawn portals -->
+    <portal id="east-lime-wr-to-blue-portal-a" region="east-lime-wr-to-spawn-portal-region" filter="all(blue-team,not(blue-team-lime-wool-completed),carrying-lime-wool)" observers="never" x="@-44.5" y="@2" z="@-17.5" yaw="@-90">
+        <action scope="player">
+            <set var="player_parkour_prot" value="0"/>
+        </action>
+    </portal>
+    <portal id="east-lime-wr-to-blue-portal-b" region="east-lime-wr-to-spawn-portal-region" filter="any(all(blue-team,blue-team-lime-wool-completed),all(blue-team,not(blue-team-lime-wool-completed),not(carrying-lime-wool)))" x="@-51.5" y="@2" z="@-17.5" yaw="@-90">
+        <action scope="player">
+            <set var="player_parkour_prot" value="0"/>
+        </action>
+    </portal>
+    <portal id="west-lime-wr-to-blue-portal-a" region="west-lime-wr-to-spawn-portal-region" filter="all(blue-team,not(blue-team-lime-wool-completed),carrying-lime-wool)" observers="never" x="@-44.5" y="@2" z="@-17.5" yaw="@-90">
+        <action scope="player">
+            <set var="player_parkour_prot" value="0"/>
+        </action>
+    </portal>
+    <portal id="west-lime-wr-to-blue-portal-b" region="west-lime-wr-to-spawn-portal-region" filter="any(all(blue-team,blue-team-lime-wool-completed),all(blue-team,not(blue-team-lime-wool-completed),not(carrying-lime-wool)))" x="@-51.5" y="@2" z="@-17.5" yaw="@-90">
+        <action scope="player">
+            <set var="player_parkour_prot" value="0"/>
+        </action>
+    </portal>
+    <portal id="west-lime-wr-to-red-portal-a" region="west-lime-wr-to-spawn-portal-region" filter="all(red-team,not(red-team-lime-wool-completed),carrying-lime-wool)" observers="never" x="@45.5" y="@2" z="@18.5" yaw="@90">
+        <action scope="player">
+            <set var="player_parkour_prot" value="0"/>
+        </action>
+    </portal>
+    <portal id="west-lime-wr-to-red-portal-b" region="west-lime-wr-to-spawn-portal-region" filter="any(all(red-team,red-team-lime-wool-completed),all(red-team,not(red-team-lime-wool-completed),not(carrying-lime-wool)))" x="@52.5" y="@2" z="@18.5" yaw="@90">
+        <action scope="player">
+            <set var="player_parkour_prot" value="0"/>
+        </action>
+    </portal>
+    <portal id="east-lime-wr-to-red-portal-a" region="east-lime-wr-to-spawn-portal-region" filter="all(red-team,not(red-team-lime-wool-completed),carrying-lime-wool)" observers="never" x="@45.5" y="@2" z="@18.5" yaw="@90">
+        <action scope="player">
+            <set var="player_parkour_prot" value="0"/>
+        </action>
+    </portal>
+    <portal id="east-lime-wr-to-red-portal-b" region="east-lime-wr-to-spawn-portal-region" filter="any(all(red-team,red-team-lime-wool-completed),all(red-team,not(red-team-lime-wool-completed),not(carrying-lime-wool)))" x="@52.5" y="@2" z="@18.5" yaw="@90">
+        <action scope="player">
+            <set var="player_parkour_prot" value="0"/>
+        </action>
+    </portal>
+</portals>
+<toolrepair>
+    <tool>stone sword</tool>
+    <tool>bow</tool>
+    <tool>iron pickaxe</tool>
+    <tool>iron axe</tool>
+    <tool>stone spade</tool>
+    <tool>shears</tool>
+    <tool>arrow</tool>
+</toolrepair>
+<itemremove>
+    <item>leather helmet</item>
+    <item>leather chestplate</item>
+    <item>chainmail leggings</item>
+    <item>leather boots</item>
+    <!-- Based on the concept of this map, register only the minimum number of items -->
+    <item>obsidian</item>
+    <item>flint</item>
+</itemremove>
+<itemkeep>
+    <item>wood:2</item>
+    <item>glass</item>
+    <item>golden apple</item>
+    <item>wool:5</item>
+</itemkeep>
+<block-drops>
+    <rule region="default-wool-rooms" filter="wr-redstones"> <!-- wool room itemremove -->
+        <drops>
+            <item chance="0" material="redstone"/>
+        </drops>
+    </rule>
+    <rule filter="only-gravel">
+        <drops>
+            <item material="gravel"/>
+        </drops>
+    </rule>
+</block-drops>
+<item-mods>
+    <!-- TODO: exclude tools provided by the Defense Supplies chest but this is not possible for now -->
+    <rule>
+        <match>
+            <material>iron pickaxe</material>
+            <material>iron axe</material>
+            <material>iron spade</material>
+            <material>iron hoe</material>
+            <material>shears</material>
+        </match>
+        <modify unbreakable="true"/>
+    </rule>
+    <rule>
+        <match>
+            <material>fishing rod</material>
+        </match>
+        <modify unbreakable="true" enchantment="lure:3"/>
+    </rule>
+    <rule>
+        <match>
+            <material>gravel</material>
+        </match>
+        <modify lore="`7Flint may not be dropped"/>
+    </rule>
+    <rule>
+        <match>
+            <material>sulphur</material>
+        </match>
+        <modify lore="`7TNT &amp; Fireball crafting is disabled"/>
+    </rule>
+</item-mods>
+<crafting>
+    <disable>flint and steel</disable>
+    <disable>tnt</disable>
+    <disable>fireball</disable>
+</crafting>
+<enderchest>
+    <dropoff region="blue-dropoff" filter="blue-team"/>
+    <dropoff region="red-dropoff" filter="red-team"/>
+</enderchest>
+<kill-rewards>
+    <kill-reward>
+        <item amount="8" damage="2" material="wood"/>
+        <item amount="4" material="glass"/>
+    </kill-reward>
+</kill-rewards>
+<maxbuildheight>14</maxbuildheight>
+<hunger>
+    <depletion>off</depletion>
+</hunger>
+<gamerules>
+    <!-- must be maintained for intended gameplay -->
+    <doMobLoot>true</doMobLoot>
+    <randomTickSpeed>5</randomTickSpeed>
+</gamerules>
+<mobs>
+    <filter>
+        <any>
+            <spawn>egg</spawn>
+            <spawn>spawner egg</spawn>
+            <spawn>build snowman</spawn>
+            <spawn>build irongolem</spawn>
+            <spawn>breeding</spawn>
+            <spawn>dispense egg</spawn>
+            <spawn>ocelot baby</spawn>
+        </any>
+    </filter>
+</mobs>
+<damage>
+    <deny>
+        <any>
+            <all>
+                <region id="islands"/>
+                <variable var="island_fall_variable">1</variable>
+                <cause>fall</cause>
+            </all>
+            <all>
+                <attacker>
+                    <region id="lime-wool-rooms"/>
+                </attacker>
+                <victim>
+                    <any>
+                        <region id="buildable-area"/>
+                        <all>
+                            <region id="water-lanes-resized"/>
+                            <time>${water-lane-mode-after}</time>
+                        </all>
+                    </any>
+                </victim>
+            </all>
+            <all>
+                <attacker>
+                    <any>
+                        <region id="buildable-area"/>
+                        <all>
+                            <region id="water-lanes-resized"/>
+                            <time>${water-lane-mode-after}</time>
+                        </all>
+                    </any>
+                </attacker>
+                <victim>
+                    <all>
+                        <region id="lime-wool-rooms"/>
+                        <variable var="player_parkour_prot">1</variable>
+                    </all>
+                </victim>
+            </all>
+            <all>
+                <attacker>
+                    <all>
+                        <region id="parkour-area"/>
+                        <variable var="player_parkour_prot">1</variable>
+                    </all>
+                </attacker>
+                <victim>
+                    <any>
+                        <region id="buildable-area"/>
+                        <all>
+                            <region id="water-lanes-resized"/>
+                            <time>${water-lane-mode-after}</time>
+                        </all>
+                    </any>
+                </victim>
+            </all>
+            <all>
+                <attacker>
+                    <any>
+                        <region id="buildable-area"/>
+                        <all>
+                            <region id="water-lanes-resized"/>
+                            <time>${water-lane-mode-after}</time>
+                        </all>
+                    </any>
+                </attacker>
+                <victim>
+                    <all>
+                        <region id="parkour-area"/>
+                        <variable var="player_parkour_prot">1</variable>
+                    </all>
+                </victim>
+            </all>
+        </any>
+    </deny>
+</damage>
+</map>
