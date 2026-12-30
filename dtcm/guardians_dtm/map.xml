@@ -1,6 +1,6 @@
 <map proto="1.5.0">
 <name>Guardians DTM</name>
-<version>1.1.0</version>
+<version>1.2.0</version>
 <objective>Destroy the enemy's monument!</objective>
 <authors>
     <author uuid="74271a2f-47c0-4bd7-9a9f-4dc7eaedabe0" contribution="Map Author, XML"/> <!-- killtrixy -->
@@ -17,10 +17,13 @@
             <enchantment level="1">infinity</enchantment>
         </item>
         <item slot="2" material="diamond pickaxe" unbreakable="true"/>
-        <item slot="3" material="iron axe" unbreakable="true"/>
+        <item slot="3" material="iron axe" unbreakable="true">
+            <enchantment level="1">efficiency</enchantment>
+        </item>
         <item slot="4" material="wood" damage="1" amount="64"/>
         <item slot="5" material="stained glass" team-color="true" amount="32"/>
         <item slot="28" material="arrow" amount="1"/>
+        <item slot="30" material="shears" unbreakable="true"/>
         <effect duration="4s" amplifier="255">damage resistance</effect>
     </kit>
     <kit id="magenta-spawn-kit" parents="spawn-kit">
@@ -57,6 +60,11 @@
     <team id="only-magenta">magenta</team>
     <team id="only-yellow">yellow</team>
     <material id="iron-block">iron block</material>
+    <!-- Native renewal is a world-caused placement; do not allow player building. -->
+    <all id="spawn-iron-regrowth">
+        <cause>world</cause>
+        <filter id="iron-block"/>
+    </all>
     <!-- Allow door and pressure-plate circuitry to update without allowing block modification. -->
     <any id="spawn-door-physics">
         <material>iron door block</material>
@@ -91,14 +99,24 @@
     </any>
     <time id="first-lanes-open">20m</time>
     <time id="beacon-mode-time">30m</time>
+    <match-started id="central-lane-match-start"/>
+    <any id="central-lane-water">
+        <material>water</material>
+        <material>stationary water</material>
+    </any>
+    <any id="central-lane-fillable">
+        <material>air</material>
+        <filter id="central-lane-water"/>
+    </any>
+    <time id="central-lane-open">40m</time>
     <time id="emerald-mode-time">60m</time>
 </filters>
 <regions>
     <point id="golden-apple-spawn">-69.5,15,52.5</point>
     <cuboid id="golden-apple-spawner-block" min="-70,14,52" max="-69,15,53"/>
     <union id="spawn-protection">
-        <rectangle id="magenta-spawn-protection" min="-127,87" max="-104,110"/>
-        <rectangle id="yellow-spawn-protection" min="-35,-5" max="-12,18"/>
+        <rectangle id="magenta-spawn-protection" min="-126,86" max="-103,109"/>
+        <rectangle id="yellow-spawn-protection" min="-36,-4" max="-13,19"/>
     </union>
     <union id="monument-regions">
         <cuboid id="magenta-monument-region" min="-86,19,116" max="-85,22,117"/>
@@ -133,16 +151,24 @@
         <rectangle min="-30,61" max="-13,92"/>
         <rectangle min="-126,13" max="-109,44"/>
     </union>
+    <!-- Central lane: previously permanent; opens as one layer of water at Y=0. -->
+    <cuboid id="central-water-lane" min="-77,0,13" max="-62,1,92"/>
+    <!-- Exclude the central island footprint (Z=44..60) from the timed build restriction. -->
+    <union id="central-lane-columns">
+        <rectangle min="-77,13" max="-62,44"/>
+        <rectangle min="-77,61" max="-62,92"/>
+    </union>
     <apply region="golden-apple-spawner-block" block-break="never" block-physics="never" message="You may not break the golden apple spawner!"/>
     <apply region="parkour-blocks" block-break="never" block-place-against="never" message="You may not modify the parkour blocks!"/>
     <apply region="parkour-blocks" block-physics="never"/>
     <apply region="parkour-columns" block-place="never" message="You may not build in the parkour area!"/>
     <apply region="magenta-spawn-protection" enter="only-magenta" message="You may not enter the opponent's spawn!"/>
     <apply region="yellow-spawn-protection" enter="only-yellow" message="You may not enter the opponent's spawn!"/>
-    <apply region="magenta-spawn-protection" block-break="magenta-resource-mining" block-place="never" message="Only iron blocks and snow layers may be broken in spawn!"/>
-    <apply region="yellow-spawn-protection" block-break="yellow-resource-mining" block-place="never" message="Only iron blocks and snow layers may be broken in spawn!"/>
+    <apply region="magenta-spawn-protection" block-break="magenta-resource-mining" block-place="spawn-iron-regrowth" message="Only iron blocks and snow layers may be broken in spawn!"/>
+    <apply region="yellow-spawn-protection" block-break="yellow-resource-mining" block-place="spawn-iron-regrowth" message="Only iron blocks and snow layers may be broken in spawn!"/>
     <apply region="spawn-protection" block-physics="spawn-door-physics"/>
     <apply region="first-lane-columns" block-place="first-lanes-open" message="These water lanes open after 20 minutes!"/>
+    <apply region="central-lane-columns" block-place="central-lane-open" block-physics="central-lane-open" message="The central water lane opens after 40 minutes!"/>
     <apply region="buildable-floating-islands" block-place="always" block-physics="always"/>
     <apply region="everywhere" block-place="deny(void)" message="You may not build in the void area!"/>
     <apply region="everywhere" block-physics="deny(void)"/>
@@ -163,13 +189,26 @@
             <sound preset="custom" volume="1" pitch="1"/>
         </switch-scope>
     </action>
+    <!-- Clear any original water in the central lane at match start; do not remove solid terrain. -->
+    <action id="close-central-water-lane" scope="match">
+        <fill region="central-water-lane" material="air" filter="central-lane-water" events="false" update="false"/>
+    </action>
+    <action id="open-central-water-lane" scope="match">
+        <fill region="central-water-lane" material="stationary water" filter="central-lane-fillable" events="false" update="false"/>
+        <switch-scope outer="match" inner="player" observers="true">
+            <message text="`bThe central water lane has opened!"/>
+            <sound preset="custom" volume="1" pitch="1"/>
+        </switch-scope>
+    </action>
     <action id="monument-mode-announcement" scope="match">
         <switch-scope outer="match" inner="player" observers="true">
             <sound preset="custom" volume="1" pitch="1"/>
         </switch-scope>
     </action>
+    <trigger scope="match" filter="central-lane-match-start" action="close-central-water-lane"/>
     <trigger scope="match" filter="first-lanes-open" action="open-first-water-lanes"/>
     <trigger scope="match" filter="beacon-mode-time" action="monument-mode-announcement"/>
+    <trigger scope="match" filter="central-lane-open" action="open-central-water-lane"/>
     <trigger scope="match" filter="emerald-mode-time" action="monument-mode-announcement"/>
 </actions>
 <mobs>
@@ -187,12 +226,14 @@
 </spawners>
 <kill-rewards>
     <kill-reward>
+        <item material="golden apple" amount="1"/>
         <item material="wood" damage="1" amount="16"/>
         <item material="stained glass" team-color="true" amount="16"/>
     </kill-reward>
 </kill-rewards>
 <renewables>
-    <renewable interval="30s" grow="false" region="spawn-protection" renew-filter="iron-block"/>
+    <renewable interval="90s" grow="false" region="magenta-spawn-protection" renew-filter="iron-block" avoid-players="0"/>
+    <renewable interval="90s" grow="false" region="yellow-spawn-protection" renew-filter="iron-block" avoid-players="0"/>
 </renewables>
 <toolrepair>
     <tool>iron sword</tool>
